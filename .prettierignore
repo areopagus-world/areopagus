@@ -7,3 +7,5 @@ next-env.d.ts
 
 # Public page built into the network app
 apps/web/public/site
+# Outlines of places, written one ring per line by apps/web/scripts/fetch-boundary.mjs
+apps/web/src/places/boundaries/*.json
