@@ -1,0 +1,56 @@
+name: districts
+
+# Cuts the districts of every place that has an outline out of the raw layer of open data and
+# draws them. Started by hand: Actions, districts, Run workflow. The result is an artifact to
+# bring into the repository by pull request; see apps/web/src/places/districts/README.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: districts
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: vars.DATA_S3_BUCKET != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATA_S3_BUCKET: ${{ vars.DATA_S3_BUCKET }}
+      DATA_S3_ENDPOINT: ${{ vars.DATA_S3_ENDPOINT || 'https://s3.fr-par.scw.cloud' }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.DATA_S3_ACCESS_KEY || secrets.BACKUP_S3_ACCESS_KEY }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.DATA_S3_SECRET_KEY || secrets.BACKUP_S3_SECRET_KEY }}
+      AWS_DEFAULT_REGION: ${{ vars.DATA_S3_REGION || 'fr-par' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: The manifests and the outlines of the Iris districts, from the bucket
+        run: |
+          aws --endpoint-url "$DATA_S3_ENDPOINT" s3 sync "s3://$DATA_S3_BUCKET/manifests/" .data/manifests/ --only-show-errors
+          aws --endpoint-url "$DATA_S3_ENDPOINT" s3 sync "s3://$DATA_S3_BUCKET/raw/" .data/raw/ --exclude "*" --include "contours-iris-*/*" --only-show-errors
+
+      - name: Cut and draw
+        run: |
+          set -o pipefail
+          pip install --quiet "duckdb>=2,<3"
+          pnpm --filter @areopagus/web districts | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # The three folders keep their places under apps/web inside the artifact.
+      - name: Keep the districts with the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: districts
+          path: |
+            apps/web/data/districts
+            apps/web/public/map/districts
+            apps/web/src/places/districts
+          retention-days: 30

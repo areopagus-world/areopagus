@@ -177,6 +177,9 @@ const en = {
     outline: (name: string) => `Outline of ${name}`,
     outlineArea: (km2: number) => `About ${km2} km² inside this outline.`,
     outlineSource: (attribution: string, licence: string) => `Source: ${attribution} (${licence}).`,
+    districts: (n: number) => `${n} census ${n === 1 ? "district" : "districts"} (Iris) inside it.`,
+    districtsNames: "Names of the districts",
+    districtsPicture: (name: string) => `Outline of ${name} with its census districts`,
   },
   spiral: {
     title: "Spiral",
@@ -561,6 +564,10 @@ const fr: Messages = {
     outlineArea: (km2: number) => `Environ ${km2} km² dans ce contour.`,
     outlineSource: (attribution: string, licence: string) =>
       `Source : ${attribution} (${licence}).`,
+    districts: (n: number) =>
+      `${n} ${n === 1 ? "quartier Iris" : "quartiers Iris"} à l’intérieur (découpage de l’Insee).`,
+    districtsNames: "Noms des quartiers",
+    districtsPicture: (name: string) => `Contour de ${name} avec ses quartiers Iris`,
   },
   spiral: {
     title: "Spirale",
@@ -942,6 +949,10 @@ const ru: Messages = {
     outlineArea: (km2: number) => `Внутри контура около ${km2} км².`,
     outlineSource: (attribution: string, licence: string) =>
       `Источник: ${attribution} (${licence}).`,
+    districts: (n: number) =>
+      `Внутри ${n} ${ruPlural(n, "квартал", "квартала", "кварталов")} переписи (IRIS).`,
+    districtsNames: "Названия кварталов",
+    districtsPicture: (name: string) => `Контур места и его кварталы переписи: ${name}`,
   },
   spiral: {
     title: "Спираль",

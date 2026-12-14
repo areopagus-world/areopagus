@@ -5,10 +5,12 @@ import {
   bounds,
   checkBoundary,
   covers,
+  fitFrame,
   MAX_POINTS,
   outlinePath,
   pointCount,
   polygonsFromGeoJson,
+  ringsPath,
   type Boundary,
   type Polygon,
 } from "./boundary";
@@ -209,7 +211,7 @@ describe("outlinePath", () => {
     // A degree of latitude is as long as a degree of longitude on the equator: a square.
     expect(height).toBe(120);
     // South-west corner first: left and at the bottom.
-    expect(d).toBe("M10,110L110,110L110,10L10,10Z");
+    expect(d).toBe("M10,110l100,0 0-100-100,0z");
   });
 
   it("is limited by the height when the place is tall", () => {
@@ -261,8 +263,36 @@ describe("outlinePath", () => {
       ],
     ];
     expect(outlinePath(boundary([fussy]), { width: 100, maxHeight: 100 }).d).toBe(
-      "M0,100L100,100L100,0L0,0Z",
+      "M0,100l100,0 0-100-100,0z",
     );
+  });
+});
+
+describe("ringsPath", () => {
+  it("writes every ring as a start and the shortest steps SVG allows", () => {
+    const fit = fitFrame(
+      { west: 0, south: 0, east: 0.001, north: 0.001 },
+      { width: 10, maxHeight: 10 },
+    );
+    const ring = [
+      [0, 0],
+      [0.00005, 0.00005],
+      [0.00017, 0],
+      [0.0001, 0.001],
+      [0, 0],
+    ];
+    // Starts at the bottom left; half a unit right and up, 1.2 right and half down, then to the top.
+    expect(ringsPath([[ring], [ring]], fit)).toBe(
+      "M0,10l.5-.5 1.2,.5-.7-10zM0,10l.5-.5 1.2,.5-.7-10z",
+    );
+  });
+
+  it("puts two layers of one place on each other when they share its frame", () => {
+    const frame = { west: 7, south: 0, east: 8, north: 1 };
+    const fit = fitFrame(frame, { width: 100, maxHeight: 100 });
+    expect(fit.point(7, 1)).toEqual([0, 0]);
+    expect(fit.point(8, 0)).toEqual([100, 100]);
+    expect(fit.point(7.5, 0.5)).toEqual([50, 50]);
   });
 });
 
