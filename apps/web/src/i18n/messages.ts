@@ -174,6 +174,9 @@ const en = {
     back: "Back to the map",
     searchHere: "Search here",
     askHere: "Ask the people here",
+    outline: (name: string) => `Outline of ${name}`,
+    outlineArea: (km2: number) => `About ${km2} km² inside this outline.`,
+    outlineSource: (attribution: string, licence: string) => `Source: ${attribution} (${licence}).`,
   },
   spiral: {
     title: "Spiral",
@@ -554,6 +557,10 @@ const fr: Messages = {
     back: "Retour à la carte",
     searchHere: "Chercher ici",
     askHere: "Demander aux gens d’ici",
+    outline: (name: string) => `Contour de ${name}`,
+    outlineArea: (km2: number) => `Environ ${km2} km² dans ce contour.`,
+    outlineSource: (attribution: string, licence: string) =>
+      `Source : ${attribution} (${licence}).`,
   },
   spiral: {
     title: "Spirale",
@@ -931,6 +938,10 @@ const ru: Messages = {
     back: "К карте",
     searchHere: "Искать здесь",
     askHere: "Спросить местных",
+    outline: (name: string) => `Контур места: ${name}`,
+    outlineArea: (km2: number) => `Внутри контура около ${km2} км².`,
+    outlineSource: (attribution: string, licence: string) =>
+      `Источник: ${attribution} (${licence}).`,
   },
   spiral: {
     title: "Спираль",

@@ -41,7 +41,7 @@ A page of one's own for a person, a family, a workshop, a parish, a club. The ad
 - The main screen. Levels: Europe, country, region, town, settlement.
 - Every place has a page: who lives here and what they can do, open questions, events, communities, shops.
 - A space is tied to a settlement, never to an address. Exact location is not stored.
-- The base comes from open data: boundaries and settlements from OpenStreetMap and GeoNames.
+- The base comes from open data: settlements from GeoNames, outlines from the national mapping agency where it publishes them openly and from OpenStreetMap elsewhere.
 - The rest of the world joins later on the same levels and rules.
 
 ### Skills, labs and joint projects

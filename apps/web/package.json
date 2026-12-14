@@ -10,7 +10,8 @@
     "migrate": "node scripts/migrate.mjs && node scripts/import-places.mjs --if-empty",
     "typecheck": "tsc --noEmit",
     "places": "node scripts/import-places.mjs",
-    "map:tiles": "node scripts/build-map-tiles.mjs"
+    "map:tiles": "node scripts/build-map-tiles.mjs",
+    "boundary": "node scripts/fetch-boundary.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^14.0.0",

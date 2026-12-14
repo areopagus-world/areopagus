@@ -6,7 +6,6 @@ Questions not yet decided. Each one becomes an ADR when it is closed. "Blocks" s
 
 | #   | Question                                                                                          | Blocks                             |
 | --- | ------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| 1   | Which place do we start in: one town, a département, a country?                                   | Stage 1                            |
 | 4   | How a space is confirmed: two vouches, phone, document?                                           | `identity`, voting                 |
 | 5   | Who sits on the council of keepers and how it is formed                                           | Statutes                           |
 | 6   | Cap on entrusted voices for one leader: 10% or another share                                      | `governance`                       |
@@ -35,14 +34,16 @@ Questions not yet decided. Each one becomes an ADR when it is closed. "Blocks" s
 - Joint projects with shared revenue between private persons.
 - Duties of a messaging service operator in the EU and France.
 - Whether the European Accessibility Act applies to the shop.
+- Duties under the ODbL for the outlines of places kept in the repository and drawn on pages ([ADR 0013](adr/0013-place-outlines.md)).
 
 ## Closed
 
 Decided while building Stage 1. Each still needs its ADR.
 
-| #   | Question            | Decision                                                                                           |
-| --- | ------------------- | -------------------------------------------------------------------------------------------------- |
-| 2   | Main domain         | areopagus.world; www and beta redirect to it. areopagus.eu and areopagus.fr stay with the project. |
-| 3   | Interface languages | The network in English, French and Russian; the public page in nine languages.                     |
-| 10  | Hosting and backups | Clever Cloud (France) for the app and PostgreSQL; Scaleway for mail and encrypted backups.         |
-| 12  | Server framework    | No separate API server: one Next.js app with route handlers, modules inside it.                    |
+| #   | Question            | Decision                                                                                                                |
+| --- | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1   | First place         | Nice (Alpes-Maritimes, France): one town, the first place and the first port of a snapshot. Neighbouring places follow. |
+| 2   | Main domain         | areopagus.world; www and beta redirect to it. areopagus.eu and areopagus.fr stay with the project.                      |
+| 3   | Interface languages | The network in English, French and Russian; the public page in nine languages.                                          |
+| 10  | Hosting and backups | Clever Cloud (France) for the app and PostgreSQL; Scaleway for mail and encrypted backups.                              |
+| 12  | Server framework    | No separate API server: one Next.js app with route handlers, modules inside it.                                         |

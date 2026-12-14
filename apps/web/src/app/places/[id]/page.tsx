@@ -6,6 +6,8 @@ import { authEnabled } from "@/identity/config";
 import { currentUser } from "@/identity/session";
 import { getT } from "@/i18n/server";
 import { recentQuestions } from "@/questions/store";
+import { boundaryFor } from "@/places/boundary";
+import { BOUNDARIES } from "@/places/boundaries";
 import { findPlace, spacesAt } from "@/places/store";
 import { checkLevel, type Level } from "@/snapshots/rules";
 import { ownSnapshots, placeSnapshots } from "@/snapshots/store";
@@ -13,6 +15,7 @@ import { findSpaceByUser } from "@/spaces/store";
 import { CommunityList } from "../../community-list";
 import { QuestionList } from "../../question-list";
 import { Screen } from "../../ui";
+import { PlaceOutline } from "./outline";
 import { Snapshots, type SnapshotAccess } from "./snapshots";
 
 export const dynamic = "force-dynamic";
@@ -59,8 +62,10 @@ export default async function PlacePage({
       : !mySpace || mySpace.hiddenNote != null
         ? "need-space"
         : "record";
+  const boundary = boundaryFor(BOUNDARIES, place);
   return (
     <Screen title={`${place.name}, ${place.country}`}>
+      {boundary ? <PlaceOutline boundary={boundary} name={place.name} t={t} /> : null}
       {spaces.length === 0 ? (
         <p>{t.place.empty}</p>
       ) : (
