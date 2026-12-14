@@ -43,6 +43,10 @@ Actions, **data**, **Run workflow**. Leave the field empty to fetch everything, 
 one source. The run's summary shows what each file holds. A file that could not be fetched makes
 the run fail; the files that did arrive are still uploaded and the manifest lists the failure.
 
+A server may stop in the middle of a file without an error. A Parquet file or a zip archive that
+arrives without its end is refused, asked for again, and listed as "cut short" if it never comes
+whole. Other kinds are checked against the length the server announces, when it announces one.
+
 Locally:
 
 ```

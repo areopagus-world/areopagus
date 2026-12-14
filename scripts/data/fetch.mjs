@@ -1,4 +1,4 @@
-/* global console, process, fetch, setTimeout */
+/* global console, process, fetch, setTimeout, Buffer */
 // Fetches the open data files of the catalog as published, hashes them and writes a manifest.
 // Nothing is unpacked or changed here: this is the raw layer. See docs/runbooks/open-data.md.
 //
@@ -6,7 +6,7 @@
 //   DATA_ONLY=rpls-iris-2022 node scripts/data/fetch.mjs --out .data
 import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, open, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -22,6 +22,42 @@ function reason(error) {
   if (!(error instanceof Error)) return String(error);
   const code = error.cause?.code;
   return typeof code === "string" ? `${error.message} (${code})` : error.message;
+}
+
+const startsWith = (buffer, bytes) => bytes.every((byte, i) => buffer[i] === byte);
+const PARQUET = [0x50, 0x41, 0x52, 0x31]; // "PAR1", at both ends of the file
+const ZIP_ENTRY = [0x50, 0x4b, 0x03, 0x04];
+const ZIP_END = Buffer.from([0x50, 0x4b, 0x05, 0x06]);
+// The end record of a zip archive is 22 bytes, followed by a comment of at most 65 535.
+const ZIP_TAIL = 22 + 65535;
+
+/**
+ * Says what is missing from a file whose kind promises an end: a Parquet file closes with the
+ * mark it opens with, a zip archive with its end record. A server may stop sending without an
+ * error, and without a length announced nothing else tells a cut file from a whole one.
+ * Returns undefined for a whole file and for kinds that cannot be told.
+ */
+export async function incomplete(path) {
+  const file = await open(path, "r");
+  try {
+    const { size } = await file.stat();
+    const head = Buffer.alloc(4);
+    await file.read(head, 0, 4, 0);
+    if (startsWith(head, PARQUET)) {
+      const tail = Buffer.alloc(4);
+      await file.read(tail, 0, 4, Math.max(size - 4, 0));
+      return size >= 12 && startsWith(tail, PARQUET) ? undefined : "a Parquet file without its end";
+    }
+    if (startsWith(head, ZIP_ENTRY)) {
+      const length = Math.min(size, ZIP_TAIL);
+      const tail = Buffer.alloc(length);
+      await file.read(tail, 0, length, size - length);
+      return tail.includes(ZIP_END) ? undefined : "a zip archive without its end";
+    }
+    return undefined;
+  } finally {
+    await file.close();
+  }
 }
 
 /** Streams one URL to a file. Returns its size, hash and what the server said about it. */
@@ -43,6 +79,13 @@ export async function download(url, path, { attempts = 3, waitMs = 2000 } = {}) 
       await mkdir(dirname(path), { recursive: true });
       await pipeline(Readable.fromWeb(response.body), meter, createWriteStream(path));
       if (bytes === 0) throw new Error("empty file");
+      // The body arrives decoded, so the announced length only counts when nothing was encoded.
+      const announced = Number(response.headers.get("content-length"));
+      if (announced > 0 && !response.headers.get("content-encoding") && announced !== bytes) {
+        throw new Error(`cut short: ${bytes} bytes of ${announced}`);
+      }
+      const missing = await incomplete(path);
+      if (missing) throw new Error(`cut short: ${missing}`);
       return {
         bytes,
         sha256: hash.digest("hex"),
