@@ -35,6 +35,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: The bucket answers
+        id: bucket
         run: aws --endpoint-url "$DATA_S3_ENDPOINT" s3 ls "s3://$DATA_S3_BUCKET/" >/dev/null
 
       - name: Fetch
@@ -42,8 +43,10 @@ jobs:
           DATA_ONLY: ${{ inputs.only }}
         run: node scripts/data/fetch.mjs --out .data
 
+      # A fetch that failed part of the way still leaves files worth keeping; a bucket that did
+      # not answer leaves nothing to describe and nowhere to put it.
       - name: Describe
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.bucket.outcome == 'success' }}
         run: |
           pip install --quiet duckdb
           mkdir -p .data/schemas
@@ -51,7 +54,21 @@ jobs:
           cat .data/schemas/*.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.bucket.outcome == 'success' }}
         run: |
           aws --endpoint-url "$DATA_S3_ENDPOINT" s3 sync .data "s3://$DATA_S3_BUCKET/" --size-only --only-show-errors
           echo "files in the bucket: $(aws --endpoint-url "$DATA_S3_ENDPOINT" s3 ls --recursive "s3://$DATA_S3_BUCKET/raw/" | wc -l)"
+
+      # The manifest and the description of this run, readable without the key of the bucket:
+      #   gh run download RUN -n data-run -D .data
+      - name: Keep the manifest and the description with the run
+        if: ${{ !cancelled() && steps.bucket.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-run
+          path: |
+            .data/manifests
+            .data/schemas
+          # .data starts with a dot, and files under such a folder are left out by default.
+          include-hidden-files: true
+          retention-days: 30

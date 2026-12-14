@@ -151,6 +151,22 @@
           "url": "https://www.data.gouv.fr/api/1/datasets/r/129f764d-b613-44e4-952c-5ff50a8c9b73"
         }
       ]
+    },
+    {
+      "id": "contours-iris-2026",
+      "title": "Outlines of the Iris districts, edition of 1 January 2026 (Contours... IRIS)",
+      "publisher": "IGN, Insee",
+      "licence": "Licence Ouverte 2.0",
+      "attribution": "IGN, Insee, Contours... IRIS®, édition 2026",
+      "page": "https://www.data.gouv.fr/datasets/contours-iris-r-2",
+      "grain": "Iris",
+      "caution": "One edition of the geography. Statistics published in an earlier geography may carry Iris codes that are absent here: whatever joins them must report the codes it could not match.",
+      "files": [
+        {
+          "name": "contours_iris.parquet",
+          "url": "https://data.geopf.fr/telechargement/download/CONTOURS-IRIS/CONTOURS-IRIS_3-0__GEOPARQUET_WGS84G_FRA_2026-01-01/contours_iris.parquet"
+        }
+      ]
     }
   ]
 }

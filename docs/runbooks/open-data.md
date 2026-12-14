@@ -11,7 +11,8 @@ what the publisher warns about, such as editions that cannot be compared.
 
 To add a source, add an entry and open a pull request. The tests refuse a catalog with a missing
 licence or attribution, a file name that is not plain, or a host that is not a known publisher
-(`ALLOWED_HOSTS` in `scripts/data/catalog.mjs`).
+(`ALLOWED_HOSTS` in `scripts/data/catalog.mjs`): Insee, data.gouv.fr and the download service of
+IGN.
 
 ## Where it goes
 
@@ -48,6 +49,17 @@ Locally:
 node scripts/data/fetch.mjs --out .data
 scripts/data/describe.sh .data
 ```
+
+## Reading a run without the key of the bucket
+
+Each run keeps its manifest and its description for 30 days as the artifact `data-run`:
+
+```
+gh run list --workflow=data.yml --limit 3
+gh run download RUN -n data-run -D .data
+```
+
+`.data` is ignored by git. The same two files are in the bucket for good.
 
 ## Reading a file back
 

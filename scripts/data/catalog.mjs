@@ -6,7 +6,13 @@ import { fileURLToPath } from "node:url";
 export const CATALOG_PATH = fileURLToPath(new URL("../../data/sources.json", import.meta.url));
 
 /** Publishers the catalog may point at. A file may still redirect elsewhere once requested. */
-export const ALLOWED_HOSTS = ["www.insee.fr", "api.insee.fr", "www.data.gouv.fr"];
+export const ALLOWED_HOSTS = [
+  "www.insee.fr",
+  "api.insee.fr",
+  "www.data.gouv.fr",
+  // The download service of IGN, the national mapping agency.
+  "data.geopf.fr",
+];
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const FILE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
