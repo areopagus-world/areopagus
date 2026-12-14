@@ -47,17 +47,26 @@ export function serializeBoundary(boundary) {
   return `{\n${head}  "polygons": [\n${body}\n  ]\n}\n`;
 }
 
-/** The list of outlines the app imports, from the ids of the files, smallest id first. */
-export function renderIndex(places) {
+/** What the generated list of outlines looks like. */
+export const BOUNDARY_INDEX = {
+  script: "scripts/fetch-boundary.mjs",
+  type: "Boundary",
+  module: "../boundary",
+  name: "BOUNDARIES",
+  prefix: "b",
+};
+
+/** The list of files the app imports, from the ids of the files, smallest id first. */
+export function renderIndex(places, kind = BOUNDARY_INDEX) {
   const ids = [...new Set(places)];
   for (const id of ids) if (!PLACE.test(id)) throw new Error(`not a place id: ${id}`);
   ids.sort((a, b) => Number(a) - Number(b));
-  const imports = ids.map((id) => `import b${id} from "./${id}.json";\n`).join("");
+  const imports = ids.map((id) => `import ${kind.prefix}${id} from "./${id}.json";\n`).join("");
   return (
-    "// Written by scripts/fetch-boundary.mjs from the files beside it. Do not edit by hand.\n" +
-    'import type { Boundary } from "../boundary";\n' +
+    `// Written by ${kind.script} from the files beside it. Do not edit by hand.\n` +
+    `import type { ${kind.type} } from "${kind.module}";\n` +
     imports +
     "\n" +
-    `export const BOUNDARIES: Boundary[] = [${ids.map((id) => `b${id}`).join(", ")}];\n`
+    `export const ${kind.name}: ${kind.type}[] = [${ids.map((id) => `${kind.prefix}${id}`).join(", ")}];\n`
   );
 }

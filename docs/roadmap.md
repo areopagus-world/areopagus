@@ -21,7 +21,7 @@ A person can create a space, list skills, join a community, find people on the m
 - [ ] `identity`: vouching
 - [x] `places`: settlements of Europe, the map of lights, a page per place
 - [x] `places`: the outline of a place on its page, kept with its source; Nice first ([ADR 0013](adr/0013-place-outlines.md))
-- [ ] `places`: districts inside the first place (IRIS), through the open data layer
+- [x] `places`: the districts inside the first place (Iris), cut out of the open data layer; shapes and names, no numbers yet ([ADR 0014](adr/0014-derived-files.md))
 - [x] `spaces`: address, name, place, skills, public page
 - [ ] `spaces`: blocks, themes, three-value visibility, export
 - [ ] `spaces`: invitations from partner programmes; the person accepts, then picks which entries come over ([ADR 0012](adr/0012-partner-invitations.md))

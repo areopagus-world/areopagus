@@ -8,6 +8,8 @@ import { getT } from "@/i18n/server";
 import { recentQuestions } from "@/questions/store";
 import { boundaryFor } from "@/places/boundary";
 import { BOUNDARIES } from "@/places/boundaries";
+import { districtsFor } from "@/places/districts";
+import { DISTRICTS } from "@/places/districts/index";
 import { findPlace, spacesAt } from "@/places/store";
 import { checkLevel, type Level } from "@/snapshots/rules";
 import { ownSnapshots, placeSnapshots } from "@/snapshots/store";
@@ -65,7 +67,14 @@ export default async function PlacePage({
   const boundary = boundaryFor(BOUNDARIES, place);
   return (
     <Screen title={`${place.name}, ${place.country}`}>
-      {boundary ? <PlaceOutline boundary={boundary} name={place.name} t={t} /> : null}
+      {boundary ? (
+        <PlaceOutline
+          boundary={boundary}
+          districts={districtsFor(DISTRICTS, place.id)}
+          name={place.name}
+          t={t}
+        />
+      ) : null}
       {spaces.length === 0 ? (
         <p>{t.place.empty}</p>
       ) : (

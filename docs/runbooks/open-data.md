@@ -61,6 +61,13 @@ gh run download RUN -n data-run -D .data
 
 `.data` is ignored by git. The same two files are in the bucket for good.
 
+## Districts of a place
+
+The districts of every place that has an outline are cut out of Contours... IRIS by the workflow
+**districts** and brought into the repository by pull request. The steps are in
+[`apps/web/src/places/districts/README.md`](../../apps/web/src/places/districts/README.md); the
+reasons in [ADR 0014](../adr/0014-derived-files.md).
+
 ## Reading a file back
 
 ```

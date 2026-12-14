@@ -20,6 +20,11 @@ const config: NextConfig = {
         source: "/map/tiles/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
       },
+      // The districts of a place are asked for with the hash of the picture in the address.
+      {
+        source: "/map/districts/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
     ];
   },
   async rewrites() {

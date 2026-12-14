@@ -31,7 +31,6 @@ export interface Boundary {
 export const MAX_POINTS = 5000;
 
 const TEXT_FIELDS = ["name", "code", "publisher", "licence", "attribution"] as const;
-const round6 = (value: number) => Math.round(value * 1e6) / 1e6;
 const isPoint = (point: unknown): point is number[] =>
   Array.isArray(point) &&
   point.length >= 2 &&
@@ -42,9 +41,12 @@ const isPoint = (point: unknown): point is number[] =>
 
 /**
  * Reads the polygons of a GeoJSON feature or geometry. Keeps longitude and latitude to six
- * decimals (about ten centimetres), closes rings left open and refuses anything else.
+ * decimals (about ten centimetres) unless told otherwise, closes rings left open and refuses
+ * anything else.
  */
-export function polygonsFromGeoJson(value: unknown): Polygon[] {
+export function polygonsFromGeoJson(value: unknown, decimals = 6): Polygon[] {
+  const unit = 10 ** decimals;
+  const round = (number: number) => Math.round(number * unit) / unit;
   const outer = value as { type?: unknown; geometry?: unknown } | null;
   const geometry = (outer?.type === "Feature" ? outer.geometry : outer) as {
     type?: unknown;
@@ -67,7 +69,7 @@ export function polygonsFromGeoJson(value: unknown): Polygon[] {
       const ring = line.map((point, p) => {
         if (!isPoint(point))
           throw new Error(`${at}: point ${p + 1} is not a longitude and latitude`);
-        return [round6(point[0] as number), round6(point[1] as number)];
+        return [round(point[0] as number), round(point[1] as number)];
       });
       const first = ring[0];
       const last = ring[ring.length - 1];
@@ -78,22 +80,12 @@ export function polygonsFromGeoJson(value: unknown): Polygon[] {
   });
 }
 
-/** Everything wrong with a boundary file, as sentences. An empty list means it can be used. */
-export function checkBoundary(value: unknown): string[] {
+/** What is wrong with a list of polygons, and how many points it holds. */
+export function checkPolygons(polygons: unknown): { problems: string[]; points: number } {
+  if (!Array.isArray(polygons) || polygons.length === 0) {
+    return { problems: ["no polygons"], points: 0 };
+  }
   const problems: string[] = [];
-  const b = (value ?? {}) as Record<string, unknown>;
-  const text = (key: string) => (typeof b[key] === "string" ? (b[key] as string) : "");
-  if (!/^\d{1,12}$/.test(text("place"))) problems.push("place: not a place id");
-  for (const key of TEXT_FIELDS) {
-    if (text(key).trim() === "") problems.push(`${key} is missing`);
-  }
-  for (const key of ["page", "url"]) {
-    if (!text(key).startsWith("https://")) problems.push(`${key}: must be an https address`);
-  }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text("fetched"))) problems.push("fetched: not a day");
-  if (!/^[0-9a-f]{64}$/.test(text("sha256"))) problems.push("sha256: not a SHA-256 in hex");
-  const polygons = b.polygons;
-  if (!Array.isArray(polygons) || polygons.length === 0) return [...problems, "no polygons"];
   let points = 0;
   for (const [p, polygon] of polygons.entries()) {
     if (!Array.isArray(polygon) || polygon.length === 0) {
@@ -112,6 +104,26 @@ export function checkBoundary(value: unknown): string[] {
       points += ring.length;
     }
   }
+  return { problems, points };
+}
+
+/** Everything wrong with a boundary file, as sentences. An empty list means it can be used. */
+export function checkBoundary(value: unknown): string[] {
+  const problems: string[] = [];
+  const b = (value ?? {}) as Record<string, unknown>;
+  const text = (key: string) => (typeof b[key] === "string" ? (b[key] as string) : "");
+  if (!/^\d{1,12}$/.test(text("place"))) problems.push("place: not a place id");
+  for (const key of TEXT_FIELDS) {
+    if (text(key).trim() === "") problems.push(`${key} is missing`);
+  }
+  for (const key of ["page", "url"]) {
+    if (!text(key).startsWith("https://")) problems.push(`${key}: must be an https address`);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text("fetched"))) problems.push("fetched: not a day");
+  if (!/^[0-9a-f]{64}$/.test(text("sha256"))) problems.push("sha256: not a SHA-256 in hex");
+  const shape = checkPolygons(b.polygons);
+  problems.push(...shape.problems);
+  const points = shape.points;
   if (points > MAX_POINTS) problems.push(`${points} points: more than ${MAX_POINTS}`);
   return problems;
 }
@@ -183,9 +195,10 @@ export interface Bounds {
   north: number;
 }
 
-export function bounds(boundary: Boundary): Bounds {
+/** The frame of a list of polygons. */
+export function boundsOf(polygons: readonly Polygon[]): Bounds {
   const box: Bounds = { west: 180, south: 90, east: -180, north: -90 };
-  for (const polygon of boundary.polygons) {
+  for (const polygon of polygons) {
     for (const ring of polygon) {
       for (const [lon = 0, lat = 0] of ring) {
         box.west = Math.min(box.west, lon);
@@ -198,6 +211,89 @@ export function bounds(boundary: Boundary): Bounds {
   return box;
 }
 
+export function bounds(boundary: Boundary): Bounds {
+  return boundsOf(boundary.polygons);
+}
+
+/** The size every picture of a place is drawn to fit, so that layers drawn apart lie on each other. */
+export const PLACE_FRAME = { width: 560, maxHeight: 420, pad: 6 };
+
+/** How a part of the Earth is laid on a picture: its size and where a point falls. */
+export interface Fit {
+  width: number;
+  height: number;
+  point: (lon: number, lat: number) => [number, number];
+}
+
+const tenth = (value: number) => Math.round(value * 10) / 10;
+
+/**
+ * Lays a frame of the Earth on a picture, north up. A place is small enough for a flat
+ * projection: longitudes are shortened by the cosine of the middle latitude.
+ */
+export function fitFrame(
+  box: Bounds,
+  frame: { width: number; maxHeight: number; pad?: number },
+): Fit {
+  const pad = frame.pad ?? 0;
+  const squeeze = Math.cos(rad((box.south + box.north) / 2));
+  const spanX = Math.max((box.east - box.west) * squeeze, 1e-9);
+  const spanY = Math.max(box.north - box.south, 1e-9);
+  const scale = Math.min((frame.width - 2 * pad) / spanX, (frame.maxHeight - 2 * pad) / spanY);
+  return {
+    width: Math.ceil(tenth(spanX * scale + 2 * pad)),
+    height: Math.ceil(tenth(spanY * scale + 2 * pad)),
+    point: (lon, lat) => [
+      tenth(pad + (lon - box.west) * squeeze * scale),
+      tenth(pad + (box.north - lat) * scale),
+    ],
+  };
+}
+
+/** A number of tenths as SVG takes it at its shortest: 5 is ".5", -12 is "-1.2", 30 is "3". */
+function tenths(n: number): string {
+  const sign = n < 0 ? "-" : "";
+  const whole = Math.floor(Math.abs(n) / 10);
+  const rest = Math.abs(n) % 10;
+  return `${sign}${whole === 0 && rest !== 0 ? "" : whole}${rest === 0 ? "" : `.${rest}`}`;
+}
+
+/**
+ * Polygons as one SVG path; fill it with the even-odd rule so holes stay open. Points closer
+ * than half a unit to the one before are left out, and every ring is written as a start and
+ * short steps from point to point, so the path stays small whatever the detail of the source.
+ */
+export function ringsPath(polygons: readonly Polygon[], fit: Fit): string {
+  let d = "";
+  for (const polygon of polygons) {
+    for (const ring of polygon) {
+      // In tenths of a unit, as whole numbers, so that steps add up without drift.
+      const kept: [number, number][] = [];
+      for (const [lon = 0, lat = 0] of ring.slice(0, -1)) {
+        const [x, y] = fit.point(lon, lat);
+        const at: [number, number] = [Math.round(x * 10), Math.round(y * 10)];
+        const last = kept[kept.length - 1];
+        if (last && (at[0] - last[0]) ** 2 + (at[1] - last[1]) ** 2 < 25) continue;
+        kept.push(at);
+      }
+      const [first, ...others] = kept;
+      if (!first || others.length < 2) continue;
+      d += `M${tenths(first[0])},${tenths(first[1])}l`;
+      let [px, py] = first;
+      let steps = "";
+      for (const [x, y] of others) {
+        const dx = tenths(x - px);
+        const dy = tenths(y - py);
+        // A minus sign separates two numbers by itself; otherwise a comma or a space does.
+        steps += `${steps === "" || dx.startsWith("-") ? "" : " "}${dx}${dy.startsWith("-") ? "" : ","}${dy}`;
+        [px, py] = [x, y];
+      }
+      d += `${steps}z`;
+    }
+  }
+  return d;
+}
+
 export interface OutlinePicture {
   /** SVG path of every ring; fill it with the even-odd rule so holes stay open. */
   d: string;
@@ -205,40 +301,11 @@ export interface OutlinePicture {
   height: number;
 }
 
-/**
- * The outline as an SVG path that fits a frame, north up. A place is small enough for a flat
- * projection: longitudes are shortened by the cosine of the middle latitude. Points closer than
- * half a unit to the one before are left out, so the path stays short whatever the source detail.
- */
+/** The outline as an SVG path that fits a frame, north up. */
 export function outlinePath(
   boundary: Boundary,
   frame: { width: number; maxHeight: number; pad?: number },
 ): OutlinePicture {
-  const pad = frame.pad ?? 0;
-  const box = bounds(boundary);
-  const squeeze = Math.cos(rad((box.south + box.north) / 2));
-  const spanX = Math.max((box.east - box.west) * squeeze, 1e-9);
-  const spanY = Math.max(box.north - box.south, 1e-9);
-  const scale = Math.min((frame.width - 2 * pad) / spanX, (frame.maxHeight - 2 * pad) / spanY);
-  const tenth = (value: number) => Math.round(value * 10) / 10;
-  let d = "";
-  for (const polygon of boundary.polygons) {
-    for (const ring of polygon) {
-      const kept: [number, number][] = [];
-      for (const [lon = 0, lat = 0] of ring.slice(0, -1)) {
-        const x = tenth(pad + (lon - box.west) * squeeze * scale);
-        const y = tenth(pad + (box.north - lat) * scale);
-        const last = kept[kept.length - 1];
-        if (last && (x - last[0]) ** 2 + (y - last[1]) ** 2 < 0.25) continue;
-        kept.push([x, y]);
-      }
-      if (kept.length < 3) continue;
-      d += `M${kept.map(([x, y]) => `${x},${y}`).join("L")}Z`;
-    }
-  }
-  return {
-    d,
-    width: Math.ceil(tenth(spanX * scale + 2 * pad)),
-    height: Math.ceil(tenth(spanY * scale + 2 * pad)),
-  };
+  const fit = fitFrame(bounds(boundary), frame);
+  return { d: ringsPath(boundary.polygons, fit), width: fit.width, height: fit.height };
 }
