@@ -19,6 +19,14 @@ describe("the catalog in the repository", () => {
     expect(checkCatalog(loadCatalog())).toEqual([]);
   });
 
+  it("holds the outlines of the Iris districts, which the Iris statistics are drawn on", () => {
+    const sources = loadCatalog().sources;
+    const outlines = sources.filter((entry) => entry.id.startsWith("contours-iris-"));
+    expect(outlines).toHaveLength(1);
+    expect(outlines[0].grain).toBe("Iris");
+    expect(sources.some((entry) => entry.grain === "Iris" && entry !== outlines[0])).toBe(true);
+  });
+
   it("names a licence and an attribution for every source", () => {
     for (const entry of loadCatalog().sources) {
       expect(entry.licence, entry.id).not.toBe("");
@@ -42,6 +50,18 @@ describe("checkCatalog", () => {
     expect(checkCatalog({ sources: [bad] })).toEqual([
       "one: x.csv: host example.org is not allowed",
     ]);
+  });
+
+  it("accepts the download service of IGN", () => {
+    const ign = source({
+      files: [
+        {
+          name: "contours_iris.parquet",
+          url: "https://data.geopf.fr/telechargement/download/CONTOURS-IRIS/x/contours_iris.parquet",
+        },
+      ],
+    });
+    expect(checkCatalog({ sources: [ign] })).toEqual([]);
   });
 
   it("refuses plain http", () => {
