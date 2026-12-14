@@ -25,11 +25,11 @@
       "attribution": "Insee, recensement de la population 2023",
       "page": "https://www.insee.fr/fr/statistiques/9061333",
       "grain": "Iris",
-      "caution": "In December 2026 this address twice sent the file cut short, without an error. The two cut copies lie in the bucket under their own hashes and cannot be read; a whole copy has not been fetched yet.",
+      "caution": "In the geography of 1 January 2025. Fetched as the xlsx archive: in December 2026 the Parquet address of the same page (api.insee.fr/melodi) sent the file cut short every time, without an error. Two cut copies from that address lie in the bucket under this source, named .parquet, and cannot be read.",
       "files": [
         {
-          "name": "DS_RP_LOGEMENT_PRINC_IRIS_2023.parquet",
-          "url": "https://api.insee.fr/melodi/file/DS_RP_LOGEMENT_PRINC_IRIS_2023/PARQUET"
+          "name": "base_ic_logement_2023_xlsx.zip",
+          "url": "https://www.insee.fr/fr/statistiques/fichier/9061333/base_ic_logement_2023_xlsx.zip"
         }
       ]
     },
