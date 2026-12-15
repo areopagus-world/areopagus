@@ -9,7 +9,14 @@ import { createWriteStream } from "node:fs";
 import { once } from "node:events";
 import { createGzip } from "node:zlib";
 import pg from "pg";
-import { dependencyOrder, EPHEMERAL, FORMAT, setting, VERSION } from "./lib/backup-format.mjs";
+import {
+  dependencyOrder,
+  EPHEMERAL,
+  EXTENSION_TABLES_SQL,
+  FORMAT,
+  setting,
+  VERSION,
+} from "./lib/backup-format.mjs";
 
 const outFlag = process.argv.indexOf("--out");
 const out = outFlag > -1 ? process.argv[outFlag + 1] : undefined;
@@ -47,8 +54,10 @@ try {
      join pg_namespace n on n.oid = child.relnamespace
      where k.contype = 'f' and n.nspname = 'public'`,
   );
+  const { rows: owned } = await client.query(EXTENSION_TABLES_SQL);
+  const extension = new Set(owned.map((row) => row.name));
   const tables = dependencyOrder(
-    found.map((row) => row.name).filter((name) => !EPHEMERAL.has(name)),
+    found.map((row) => row.name).filter((name) => !EPHEMERAL.has(name) && !extension.has(name)),
     links.map((row) => [row.child, row.parent]),
   );
   const { rows: migrations } = await client.query("select id from schema_migrations order by id");

@@ -11,7 +11,7 @@ import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
 import { createGunzip } from "node:zlib";
 import pg from "pg";
-import { readBackup, setting } from "./lib/backup-format.mjs";
+import { EXTENSION_TABLES_SQL, readBackup, restorePlan, setting } from "./lib/backup-format.mjs";
 
 const flag = (name) => {
   const at = process.argv.indexOf(name);
@@ -50,6 +50,8 @@ const client = new pg.Client({ connectionString: url });
 await client.connect();
 const BATCH = 1000;
 let batch = [];
+// Tables an extension of the target fills itself; their rows in an older backup are passed over.
+let passOver = new Set();
 const flush = async (table) => {
   if (batch.length === 0) return;
   await client.query(
@@ -76,8 +78,16 @@ try {
             "check out the version of the code with those migrations and run scripts/migrate.mjs on an empty database",
         );
       }
-      for (const table of header.tables) {
-        if (table === "schema_migrations") continue;
+      const { rows: owned } = await client.query(EXTENSION_TABLES_SQL);
+      const plan = restorePlan(
+        header.tables,
+        owned.map((row) => row.name),
+      );
+      passOver = new Set(plan.skip);
+      for (const table of plan.skip) {
+        console.log(`passed over ${table}: an extension of this database fills it`);
+      }
+      for (const table of plan.load) {
         const { rows: any } = await client.query(`select 1 from public.${quote(table)} limit 1`);
         if (any.length > 0)
           throw new Error(`table ${table} is not empty: load a backup only into an empty database`);
@@ -87,7 +97,7 @@ try {
       if (finished) await flush(finished);
     },
     onRow: async (table, line) => {
-      if (table === "schema_migrations") return;
+      if (table === "schema_migrations" || passOver.has(table)) return;
       batch.push(line);
       if (batch.length >= BATCH) await flush(table);
     },

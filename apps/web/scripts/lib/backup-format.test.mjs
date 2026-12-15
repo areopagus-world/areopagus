@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { dependencyOrder, FORMAT, readBackup, REQUIRED, VERSION } from "./backup-format.mjs";
+import {
+  dependencyOrder,
+  FORMAT,
+  readBackup,
+  REQUIRED,
+  restorePlan,
+  VERSION,
+} from "./backup-format.mjs";
 
 describe("dependencyOrder", () => {
   it("puts every table after the tables it references", () => {
@@ -78,5 +85,22 @@ describe("readBackup", () => {
 
   it("refuses another file", async () => {
     await expect(readBackup(['{"hello":1}'])).rejects.toThrow(/not an Areopagus/);
+  });
+});
+
+describe("restorePlan", () => {
+  it("loads the network's tables and passes over the ones an extension fills", () => {
+    const tables = ["places", "schema_migrations", "spatial_ref_sys", "users", "spaces"];
+    expect(restorePlan(tables, ["spatial_ref_sys"])).toEqual({
+      load: ["places", "users", "spaces"],
+      skip: ["spatial_ref_sys"],
+    });
+  });
+
+  it("passes over nothing when the backup holds no table of an extension", () => {
+    expect(restorePlan(["schema_migrations", "users"], ["spatial_ref_sys"])).toEqual({
+      load: ["users"],
+      skip: [],
+    });
   });
 });

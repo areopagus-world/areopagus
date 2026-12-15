@@ -16,6 +16,28 @@ export const VERSION = 1;
 /** Short-lived tables that a restore does not need: sign-in links, sessions, passkey challenges. */
 export const EPHEMERAL = new Set(["login_tokens", "sessions", "webauthn_challenges"]);
 
+/**
+ * Tables in public that belong to an extension, such as spatial_ref_sys of PostGIS. The extension
+ * creates and fills them in every database, so they are neither backed up nor loaded.
+ */
+export const EXTENSION_TABLES_SQL = `select c.relname as name
+  from pg_class c
+  join pg_namespace n on n.oid = c.relnamespace
+  join pg_depend d on d.classid = 'pg_class'::regclass and d.objid = c.oid and d.deptype = 'e'
+  where n.nspname = 'public' and c.relkind in ('r', 'p')`;
+
+/**
+ * What a restore does with each table of a backup: rows to load, and tables to pass over because
+ * the target database fills them itself. Backups made before this rule still carry spatial_ref_sys.
+ */
+export function restorePlan(tables, extensionTables) {
+  const owned = new Set(extensionTables);
+  return {
+    load: tables.filter((table) => table !== "schema_migrations" && !owned.has(table)),
+    skip: tables.filter((table) => owned.has(table)),
+  };
+}
+
 /** A backup without these is refused. */
 export const REQUIRED = [
   "schema_migrations",
