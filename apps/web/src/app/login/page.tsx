@@ -7,12 +7,17 @@ import { button, field, Screen } from "../ui";
 
 export const dynamic = "force-dynamic";
 
-export default async function Login() {
+export default async function Login({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string }>;
+}) {
   if (!authEnabled()) notFound();
   if (await currentUser()) redirect("/me");
-  const { t } = await getT();
+  const [{ t }, { deleted }] = await Promise.all([getT(), searchParams]);
   return (
     <Screen title={t.login.title}>
+      {deleted ? <p style={{ color: "#ff4a1c" }}>{t.login.deleted}</p> : null}
       <p>{t.login.lead}</p>
       <form method="post" action="/api/auth/request">
         <label>

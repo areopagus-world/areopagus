@@ -71,6 +71,7 @@ export default async function Me({
     "event-title": t.common.problemEventTitle,
     "event-space": t.me.problemEventSpace,
     "event-full": t.me.problemEventFull,
+    confirm: t.me.deleteProblem,
   };
   const today = new Date().toISOString().slice(0, 10);
   return (
@@ -278,6 +279,33 @@ export default async function Me({
             {t.me.dataDownload}
           </button>
         </form>
+      </section>
+      <section id="delete">
+        <h2 style={{ fontSize: 22, margin: "44px 0 10px" }}>{t.me.deleteTitle}</h2>
+        {problem === "confirm" ? <p style={{ color: "#ff4a1c" }}>{t.me.deleteProblem}</p> : null}
+        <details>
+          <summary style={{ cursor: "pointer" }}>{t.me.deleteOpen}</summary>
+          <p style={{ ...hint, margin: "14px 0 16px" }}>
+            {t.me.deleteWhat} <a href="#data">{t.me.deleteFirst}</a>
+          </p>
+          <form method="post" action="/api/account/delete">
+            <label>
+              {space ? t.me.deleteTypeHandle(space.handle) : t.me.deleteTypeEmail(user.email)}
+              <input
+                style={field}
+                name="confirm"
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                required
+              />
+            </label>
+            <button style={{ ...button, background: "#ff4a1c" }} type="submit">
+              {t.me.deleteButton}
+            </button>
+          </form>
+        </details>
       </section>
       <p style={{ ...hint, margin: "34px 0 10px" }}>{t.me.signedInAs(user.email)}</p>
       <form method="post" action="/api/auth/logout">
