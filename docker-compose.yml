@@ -2,7 +2,10 @@
 # Start with `pnpm services:up`, stop with `pnpm services:down`.
 services:
   postgres:
-    image: postgis/postgis:16-3.4
+    # pgvector with PostGIS added, see docker/postgres/Dockerfile. After a change there:
+    # docker compose build postgres
+    build: docker/postgres
+    image: areopagus-postgres:16
     environment:
       POSTGRES_USER: areopagus
       POSTGRES_PASSWORD: areopagus
