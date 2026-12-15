@@ -15,7 +15,9 @@ themselves. The schema is not in the backup: it is `apps/web/migrations/`, and t
 records which migrations it was made with.
 
 Short-lived tables are left out: sign-in links, sessions and passkey challenges. After a
-restore everyone signs in again.
+restore everyone signs in again. So are tables that belong to an extension, such as
+`spatial_ref_sys` of PostGIS: the extension fills them in every new database. Backups made before
+15 December 2026 still carry it, and the load passes over it.
 
 The file is encrypted for one public key. The private key is not in GitHub, not on the
 server and not in this repository: it is kept offline by the person responsible for the
