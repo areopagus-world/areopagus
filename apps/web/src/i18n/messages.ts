@@ -112,6 +112,12 @@ const en = {
     signedInAs: (email: string) =>
       `Signed in as ${email}. Your e-mail is never shown on your page.`,
     signOut: "Sign out",
+    dataTitle: "Your data",
+    dataHint:
+      "Everything the network holds about you in one file: your account, capsule, chronology, communities, questions, answers, snapshots and reports. You can keep it or take it elsewhere.",
+    dataDownload: "Download my data",
+    dataAbout:
+      "Everything Areopagus holds about you on the day of the download, in JSON. Each part names its fields. Dates are in UTC. Things the site keeps only to sign you in are listed under leftOut, with the reason.",
   },
   timeline: {
     onlyYou: "only you",
@@ -496,6 +502,12 @@ const fr: Messages = {
     settingsSaved: "Enregistré.",
     signedInAs: (email) => `Connecté avec ${email}. Votre e-mail n’apparaît jamais sur votre page.`,
     signOut: "Se déconnecter",
+    dataTitle: "Vos données",
+    dataHint:
+      "Tout ce que le réseau garde sur vous, en un fichier : compte, capsule, chronologie, communautés, questions, réponses, instantanés et signalements. Vous pouvez le garder ou l’emporter ailleurs.",
+    dataDownload: "Télécharger mes données",
+    dataAbout:
+      "Tout ce qu’Areopagus garde sur vous le jour du téléchargement, en JSON. Chaque partie nomme ses champs. Les dates sont en UTC. Ce que le site garde seulement pour vous connecter est listé sous leftOut, avec la raison.",
   },
   timeline: {
     onlyYou: "vous seul",
@@ -884,6 +896,12 @@ const ru: Messages = {
     settingsSaved: "Сохранено.",
     signedInAs: (email) => `Вы вошли как ${email}. Ваша почта никогда не показывается на странице.`,
     signOut: "Выйти",
+    dataTitle: "Ваши данные",
+    dataHint:
+      "Всё, что сеть хранит о вас, одним файлом: учётная запись, капсула, хронология, сообщества, вопросы, ответы, снимки и жалобы. Его можно сохранить у себя или перенести в другое место.",
+    dataDownload: "Скачать мои данные",
+    dataAbout:
+      "Всё, что Ареопаг хранит о вас на день выгрузки, в формате JSON. Каждая часть называет свои поля. Даты по UTC. То, что сайт держит только для входа, перечислено в leftOut с причиной.",
   },
   timeline: {
     onlyYou: "видите только вы",

@@ -36,6 +36,11 @@ export default function Privacy() {
             de connexion, et les journaux techniques de l’hébergeur.
           </li>
           <li>
+            Votre chronologie : les événements que vous ajoutez, publics ou visibles de vous seul
+            selon votre choix. Les communautés que vous fondez ou rejoignez : publiques, avec votre
+            rôle.
+          </li>
+          <li>
             Vos questions et réponses : publiques, avec le nom de votre capsule. Quand quelqu’un
             vous pose une question ou répond à la vôtre, un e-mail vous prévient. Vous pouvez couper
             ces e-mails sur votre page.
@@ -99,7 +104,8 @@ export default function Privacy() {
         <p>
           Vous pouvez demander l’accès à vos données, leur rectification, leur effacement, leur
           portabilité, ou vous opposer à un traitement, en écrivant à {mail}. Réponse sous un mois.
-          Vous pouvez aussi saisir la CNIL :{" "}
+          Vous pouvez aussi télécharger vous-même toutes vos données en un fichier, depuis votre
+          page. Vous pouvez aussi saisir la CNIL :{" "}
           <a href="https://www.cnil.fr/fr/plaintes">cnil.fr/fr/plaintes</a>.
         </p>
       </Part>
@@ -128,6 +134,10 @@ export default function Privacy() {
             <li>
               For security: a hashed form of your IP address when a sign-in link is requested, and
               the technical logs of the hosting company.
+            </li>
+            <li>
+              Your chronology: the events you add, public or seen by you alone, as you choose. The
+              communities you found or join: public, with your role.
             </li>
             <li>
               Your questions and answers: public, with the name of your capsule. When someone asks
@@ -185,8 +195,9 @@ export default function Privacy() {
         <Part title="Your rights">
           <p>
             You can ask for access, correction, erasure or portability of your data, or object to a
-            processing, by writing to {mail}. Answer within one month. You can also complain to the
-            French authority, the CNIL: <a href="https://www.cnil.fr/en/complaints">cnil.fr</a>.
+            processing, by writing to {mail}. Answer within one month. You can also download all
+            your data yourself, as one file, from your page. You can also complain to the French
+            authority, the CNIL: <a href="https://www.cnil.fr/en/complaints">cnil.fr</a>.
           </p>
         </Part>
         <Part title="Age">
