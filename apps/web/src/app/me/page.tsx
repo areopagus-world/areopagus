@@ -21,6 +21,33 @@ import { PlaceField } from "./place-field";
 export const dynamic = "force-dynamic";
 
 const hint = { color: "#a39b8f", fontSize: 15, margin: "-8px 0 16px" } as const;
+// The account part of the page: one section, a row per setting, the deletion last and apart.
+const danger = "#ff4a1c";
+const row = { padding: "28px 0", borderTop: "1px solid #3a342e" } as const;
+const rowTitle = { fontSize: 18, fontWeight: 600, margin: "0 0 6px" } as const;
+const rowHint = { color: "#a39b8f", fontSize: 15, margin: "0 0 14px" } as const;
+const ghost = {
+  ...button,
+  background: "transparent",
+  color: "#f3efe6",
+  padding: "11px 18px",
+  fontSize: 16,
+} as const;
+const check = { display: "flex", alignItems: "flex-start", gap: 12, margin: "0 0 18px" } as const;
+const checkbox = {
+  width: 20,
+  height: 20,
+  margin: "3px 0 0",
+  accentColor: danger,
+  flex: "none",
+} as const;
+const chip = {
+  fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+  fontSize: 16,
+  padding: "2px 6px",
+  border: "1px solid #6b6259",
+  whiteSpace: "nowrap",
+} as const;
 const plain = {
   background: "none",
   border: 0,
@@ -252,45 +279,71 @@ export default async function Me({
           <a href="/communities/new">{t.me.startCommunity}</a>
         </p>
       ) : null}
-      <PasskeyAdd count={passkeys} text={t.passkey} />
-      <section id="settings">
-        <h2 style={{ fontSize: 22, margin: "44px 0 10px" }}>{t.me.emails}</h2>
-        {settings ? <p>{t.me.settingsSaved}</p> : null}
-        <form method="post" action="/api/settings">
-          <label style={{ display: "flex", alignItems: "flex-start", gap: 10, margin: "0 0 18px" }}>
-            <input
-              type="checkbox"
-              name="notify"
-              defaultChecked={me?.notify ?? true}
-              style={{ marginTop: 6 }}
-            />
-            {t.me.notify}
-          </label>
-          <button style={{ ...button, background: "transparent", color: "#f3efe6" }} type="submit">
-            {t.me.saveSettings}
-          </button>
-        </form>
-      </section>
-      <section id="data">
-        <h2 style={{ fontSize: 22, margin: "44px 0 10px" }}>{t.me.dataTitle}</h2>
-        <p style={hint}>{t.me.dataHint}</p>
-        <form method="post" action="/api/export">
-          <button style={{ ...button, background: "transparent", color: "#f3efe6" }} type="submit">
-            {t.me.dataDownload}
-          </button>
-        </form>
-      </section>
-      <section id="delete">
-        <h2 style={{ fontSize: 22, margin: "44px 0 10px" }}>{t.me.deleteTitle}</h2>
-        {problem === "confirm" ? <p style={{ color: "#ff4a1c" }}>{t.me.deleteProblem}</p> : null}
-        <details>
-          <summary style={{ cursor: "pointer" }}>{t.me.deleteOpen}</summary>
-          <p style={{ ...hint, margin: "14px 0 16px" }}>
+      <section id="account">
+        <h2 style={sectionTitle}>{t.me.accountTitle}</h2>
+        <p style={{ ...rowHint, margin: "-12px 0 28px" }}>{t.me.signedInAs(user.email)}</p>
+        <div id="settings" style={row}>
+          <h3 style={rowTitle}>{t.me.emails}</h3>
+          {settings ? <p style={rowHint}>{t.me.settingsSaved}</p> : null}
+          <form method="post" action="/api/settings">
+            <label style={check}>
+              <input
+                type="checkbox"
+                name="notify"
+                defaultChecked={me?.notify ?? true}
+                style={checkbox}
+              />
+              {t.me.notify}
+            </label>
+            <button style={ghost} type="submit">
+              {t.me.saveSettings}
+            </button>
+          </form>
+        </div>
+        <PasskeyAdd
+          count={passkeys}
+          text={t.passkey}
+          title={t.me.passkeysTitle}
+          frame={row}
+          titleStyle={rowTitle}
+          buttonStyle={ghost}
+        />
+        <div id="data" style={row}>
+          <h3 style={rowTitle}>{t.me.dataTitle}</h3>
+          <p style={rowHint}>{t.me.dataHint}</p>
+          <form method="post" action="/api/export">
+            <button style={ghost} type="submit">
+              {t.me.dataDownload}
+            </button>
+          </form>
+        </div>
+        <div style={row}>
+          <form method="post" action="/api/auth/logout">
+            <button style={ghost} type="submit">
+              {t.me.signOut}
+            </button>
+          </form>
+        </div>
+        <details
+          id="delete"
+          open={problem === "confirm"}
+          style={{ ...row, paddingTop: 19, borderTop: "1px solid rgba(255, 74, 28, 0.5)" }}
+        >
+          <summary
+            style={{ ...rowTitle, color: danger, cursor: "pointer", margin: 0, padding: "9px 0" }}
+          >
+            {t.me.deleteTitle}
+          </summary>
+          {problem === "confirm" ? (
+            <p style={{ color: danger, margin: "14px 0 0" }}>{t.me.deleteProblem}</p>
+          ) : null}
+          <p style={{ ...rowHint, margin: "14px 0 18px" }}>
             {t.me.deleteWhat} <a href="#data">{t.me.deleteFirst}</a>
           </p>
           <form method="post" action="/api/account/delete">
             <label>
-              {space ? t.me.deleteTypeHandle(space.handle) : t.me.deleteTypeEmail(user.email)}
+              {space ? t.me.deleteTypeHandle : t.me.deleteTypeEmail}{" "}
+              <code style={chip}>{space ? space.handle : user.email}</code>
               <input
                 style={field}
                 name="confirm"
@@ -301,18 +354,12 @@ export default async function Me({
                 required
               />
             </label>
-            <button style={{ ...button, background: "#ff4a1c" }} type="submit">
+            <button style={{ ...button, background: danger, borderColor: danger }} type="submit">
               {t.me.deleteButton}
             </button>
           </form>
         </details>
       </section>
-      <p style={{ ...hint, margin: "34px 0 10px" }}>{t.me.signedInAs(user.email)}</p>
-      <form method="post" action="/api/auth/logout">
-        <button style={{ ...button, background: "transparent", color: "#f3efe6" }} type="submit">
-          {t.me.signOut}
-        </button>
-      </form>
     </Screen>
   );
 }

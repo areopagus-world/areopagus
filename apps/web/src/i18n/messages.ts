@@ -113,17 +113,18 @@ const en = {
     signedInAs: (email: string) =>
       `Signed in as ${email}. Your e-mail is never shown on your page.`,
     signOut: "Sign out",
+    accountTitle: "Account",
+    passkeysTitle: "Passkeys",
     dataTitle: "Your data",
     dataHint:
       "Everything the network holds about you in one file: your account, capsule, chronology, communities, questions, answers, snapshots and reports. You can keep it or take it elsewhere.",
     dataDownload: "Download my data",
     deleteTitle: "Delete my account",
-    deleteOpen: "Delete the account and everything in it",
     deleteWhat:
       "Your capsule, chronology, spiral, questions with their answers, your answers, snapshots and passkeys are deleted at once and for good. Communities you founded stay with their members. Encrypted nightly copies still hold your data for up to 30 days, then they are erased.",
     deleteFirst: "Download your data first.",
-    deleteTypeHandle: (handle: string) => `To confirm, type the address of your capsule: ${handle}`,
-    deleteTypeEmail: (email: string) => `To confirm, type your e-mail address: ${email}`,
+    deleteTypeHandle: "To confirm, type the address of your capsule:",
+    deleteTypeEmail: "To confirm, type your e-mail address:",
     deleteButton: "Delete for good",
     deleteProblem: "That is not the address of your account. Nothing was deleted.",
     dataAbout:
@@ -513,18 +514,18 @@ const fr: Messages = {
     settingsSaved: "Enregistré.",
     signedInAs: (email) => `Connecté avec ${email}. Votre e-mail n’apparaît jamais sur votre page.`,
     signOut: "Se déconnecter",
+    accountTitle: "Compte",
+    passkeysTitle: "Clés d’accès",
     dataTitle: "Vos données",
     dataHint:
       "Tout ce que le réseau garde sur vous, en un fichier : compte, capsule, chronologie, communautés, questions, réponses, instantanés et signalements. Vous pouvez le garder ou l’emporter ailleurs.",
     dataDownload: "Télécharger mes données",
     deleteTitle: "Supprimer mon compte",
-    deleteOpen: "Supprimer le compte et tout ce qu’il contient",
     deleteWhat:
       "Votre capsule, votre chronologie, votre spirale, vos questions avec leurs réponses, vos réponses, vos instantanés et vos clés d’accès sont supprimés aussitôt et définitivement. Les communautés que vous avez fondées restent à leurs membres. Les copies chiffrées de chaque nuit gardent vos données 30 jours au plus, puis elles sont effacées.",
     deleteFirst: "Téléchargez d’abord vos données.",
-    deleteTypeHandle: (handle: string) =>
-      `Pour confirmer, tapez l’adresse de votre capsule : ${handle}`,
-    deleteTypeEmail: (email: string) => `Pour confirmer, tapez votre adresse e-mail : ${email}`,
+    deleteTypeHandle: "Pour confirmer, tapez l’adresse de votre capsule :",
+    deleteTypeEmail: "Pour confirmer, tapez votre adresse e-mail :",
     deleteButton: "Supprimer définitivement",
     deleteProblem: "Ce n’est pas l’adresse de votre compte. Rien n’a été supprimé.",
     dataAbout:
@@ -918,18 +919,18 @@ const ru: Messages = {
     settingsSaved: "Сохранено.",
     signedInAs: (email) => `Вы вошли как ${email}. Ваша почта никогда не показывается на странице.`,
     signOut: "Выйти",
+    accountTitle: "Учётная запись",
+    passkeysTitle: "Ключи доступа",
     dataTitle: "Ваши данные",
     dataHint:
       "Всё, что сеть хранит о вас, одним файлом: учётная запись, капсула, хронология, сообщества, вопросы, ответы, снимки и жалобы. Его можно сохранить у себя или перенести в другое место.",
     dataDownload: "Скачать мои данные",
     deleteTitle: "Удалить учётную запись",
-    deleteOpen: "Удалить учётную запись и всё, что в ней есть",
     deleteWhat:
       "Капсула, хронология, спираль, ваши вопросы вместе с ответами на них, ваши ответы, снимки и ключи доступа удаляются сразу и насовсем. Сообщества, которые вы основали, остаются их участникам. В зашифрованных ночных копиях ваши данные хранятся ещё не больше 30 дней, потом стираются.",
     deleteFirst: "Сначала скачайте свои данные.",
-    deleteTypeHandle: (handle: string) =>
-      `Для подтверждения введите адрес своей капсулы: ${handle}`,
-    deleteTypeEmail: (email: string) => `Для подтверждения введите свой адрес почты: ${email}`,
+    deleteTypeHandle: "Для подтверждения введите адрес своей капсулы:",
+    deleteTypeEmail: "Для подтверждения введите свой адрес почты:",
     deleteButton: "Удалить насовсем",
     deleteProblem: "Это не адрес вашей учётной записи. Ничего не удалено.",
     dataAbout:

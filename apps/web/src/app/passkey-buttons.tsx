@@ -1,4 +1,5 @@
 "use client";
+import type { CSSProperties } from "react";
 
 import {
   browserSupportsWebAuthn,
@@ -84,7 +85,25 @@ export function PasskeySignIn({ text }: { text: Text }) {
   );
 }
 
-export function PasskeyAdd({ count, text }: { count: number; text: Text }) {
+/**
+ * Adds a passkey. Renders nothing where the browser cannot make one, title included, so a page
+ * never shows a heading over an empty place.
+ */
+export function PasskeyAdd({
+  count,
+  text,
+  title,
+  frame,
+  titleStyle,
+  buttonStyle,
+}: {
+  count: number;
+  text: Text;
+  title?: string;
+  frame?: CSSProperties;
+  titleStyle?: CSSProperties;
+  buttonStyle?: CSSProperties;
+}) {
   const supported = useSupported();
   const [state, setState] = useState<"idle" | "busy" | "added" | "failed">("idle");
   const [total, setTotal] = useState(count);
@@ -106,8 +125,9 @@ export function PasskeyAdd({ count, text }: { count: number; text: Text }) {
     }
   };
   return (
-    <div style={{ margin: "34px 0 0" }}>
-      <button style={quiet} type="button" onClick={add} disabled={state === "busy"}>
+    <div style={frame ?? { margin: "34px 0 0" }}>
+      {title ? <h3 style={titleStyle}>{title}</h3> : null}
+      <button style={buttonStyle ?? quiet} type="button" onClick={add} disabled={state === "busy"}>
         {total > 0 ? text.addAnother : text.add}
       </button>
       <p style={note}>
