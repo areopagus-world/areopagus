@@ -270,6 +270,15 @@ export default async function Me({
           </button>
         </form>
       </section>
+      <section id="data">
+        <h2 style={{ fontSize: 22, margin: "44px 0 10px" }}>{t.me.dataTitle}</h2>
+        <p style={hint}>{t.me.dataHint}</p>
+        <form method="post" action="/api/export">
+          <button style={{ ...button, background: "transparent", color: "#f3efe6" }} type="submit">
+            {t.me.dataDownload}
+          </button>
+        </form>
+      </section>
       <p style={{ ...hint, margin: "34px 0 10px" }}>{t.me.signedInAs(user.email)}</p>
       <form method="post" action="/api/auth/logout">
         <button style={{ ...button, background: "transparent", color: "#f3efe6" }} type="submit">
