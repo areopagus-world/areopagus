@@ -104,8 +104,9 @@ export default function Privacy() {
         <p>
           Vous pouvez demander l’accès à vos données, leur rectification, leur effacement, leur
           portabilité, ou vous opposer à un traitement, en écrivant à {mail}. Réponse sous un mois.
-          Vous pouvez aussi télécharger vous-même toutes vos données en un fichier, depuis votre
-          page. Vous pouvez aussi saisir la CNIL :{" "}
+          Depuis votre page, vous pouvez aussi télécharger toutes vos données en un fichier et
+          supprimer votre compte. La suppression est immédiate ; les copies de sauvegarde chiffrées,
+          gardées 30 jours au plus, s’effacent ensuite. Vous pouvez enfin saisir la CNIL :{" "}
           <a href="https://www.cnil.fr/fr/plaintes">cnil.fr/fr/plaintes</a>.
         </p>
       </Part>
@@ -195,9 +196,10 @@ export default function Privacy() {
         <Part title="Your rights">
           <p>
             You can ask for access, correction, erasure or portability of your data, or object to a
-            processing, by writing to {mail}. Answer within one month. You can also download all
-            your data yourself, as one file, from your page. You can also complain to the French
-            authority, the CNIL: <a href="https://www.cnil.fr/en/complaints">cnil.fr</a>.
+            processing, by writing to {mail}. Answer within one month. From your page you can also
+            download all your data as one file and delete your account. Deletion is immediate; the
+            encrypted backups, kept 30 days at most, are erased after that. You can also complain to
+            the French authority, the CNIL: <a href="https://www.cnil.fr/en/complaints">cnil.fr</a>.
           </p>
         </Part>
         <Part title="Age">

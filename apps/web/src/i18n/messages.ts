@@ -61,6 +61,7 @@ const en = {
     askNew: "Ask for a new link",
     almost: "Almost there",
     confirm: "Sign in to Areopagus",
+    deleted: "Your account and everything in it are deleted.",
   },
   passkey: {
     signIn: "Sign in with a passkey",
@@ -116,6 +117,15 @@ const en = {
     dataHint:
       "Everything the network holds about you in one file: your account, capsule, chronology, communities, questions, answers, snapshots and reports. You can keep it or take it elsewhere.",
     dataDownload: "Download my data",
+    deleteTitle: "Delete my account",
+    deleteOpen: "Delete the account and everything in it",
+    deleteWhat:
+      "Your capsule, chronology, spiral, questions with their answers, your answers, snapshots and passkeys are deleted at once and for good. Communities you founded stay with their members. Encrypted nightly copies still hold your data for up to 30 days, then they are erased.",
+    deleteFirst: "Download your data first.",
+    deleteTypeHandle: (handle: string) => `To confirm, type the address of your capsule: ${handle}`,
+    deleteTypeEmail: (email: string) => `To confirm, type your e-mail address: ${email}`,
+    deleteButton: "Delete for good",
+    deleteProblem: "That is not the address of your account. Nothing was deleted.",
     dataAbout:
       "Everything Areopagus holds about you on the day of the download, in JSON. Each part names its fields. Dates are in UTC. Things the site keeps only to sign you in are listed under leftOut, with the reason.",
   },
@@ -452,6 +462,7 @@ const fr: Messages = {
     askNew: "Demander un nouveau lien",
     almost: "Presque",
     confirm: "Se connecter à Areopagus",
+    deleted: "Votre compte et tout ce qu’il contenait sont supprimés.",
   },
   passkey: {
     signIn: "Se connecter avec une clé d’accès",
@@ -506,6 +517,16 @@ const fr: Messages = {
     dataHint:
       "Tout ce que le réseau garde sur vous, en un fichier : compte, capsule, chronologie, communautés, questions, réponses, instantanés et signalements. Vous pouvez le garder ou l’emporter ailleurs.",
     dataDownload: "Télécharger mes données",
+    deleteTitle: "Supprimer mon compte",
+    deleteOpen: "Supprimer le compte et tout ce qu’il contient",
+    deleteWhat:
+      "Votre capsule, votre chronologie, votre spirale, vos questions avec leurs réponses, vos réponses, vos instantanés et vos clés d’accès sont supprimés aussitôt et définitivement. Les communautés que vous avez fondées restent à leurs membres. Les copies chiffrées de chaque nuit gardent vos données 30 jours au plus, puis elles sont effacées.",
+    deleteFirst: "Téléchargez d’abord vos données.",
+    deleteTypeHandle: (handle: string) =>
+      `Pour confirmer, tapez l’adresse de votre capsule : ${handle}`,
+    deleteTypeEmail: (email: string) => `Pour confirmer, tapez votre adresse e-mail : ${email}`,
+    deleteButton: "Supprimer définitivement",
+    deleteProblem: "Ce n’est pas l’adresse de votre compte. Rien n’a été supprimé.",
     dataAbout:
       "Tout ce qu’Areopagus garde sur vous le jour du téléchargement, en JSON. Chaque partie nomme ses champs. Les dates sont en UTC. Ce que le site garde seulement pour vous connecter est listé sous leftOut, avec la raison.",
   },
@@ -849,6 +870,7 @@ const ru: Messages = {
     askNew: "Запросить новую ссылку",
     almost: "Почти готово",
     confirm: "Войти в Ареопаг",
+    deleted: "Ваша учётная запись и всё, что в ней было, удалены.",
   },
   passkey: {
     signIn: "Войти по ключу доступа",
@@ -900,6 +922,16 @@ const ru: Messages = {
     dataHint:
       "Всё, что сеть хранит о вас, одним файлом: учётная запись, капсула, хронология, сообщества, вопросы, ответы, снимки и жалобы. Его можно сохранить у себя или перенести в другое место.",
     dataDownload: "Скачать мои данные",
+    deleteTitle: "Удалить учётную запись",
+    deleteOpen: "Удалить учётную запись и всё, что в ней есть",
+    deleteWhat:
+      "Капсула, хронология, спираль, ваши вопросы вместе с ответами на них, ваши ответы, снимки и ключи доступа удаляются сразу и насовсем. Сообщества, которые вы основали, остаются их участникам. В зашифрованных ночных копиях ваши данные хранятся ещё не больше 30 дней, потом стираются.",
+    deleteFirst: "Сначала скачайте свои данные.",
+    deleteTypeHandle: (handle: string) =>
+      `Для подтверждения введите адрес своей капсулы: ${handle}`,
+    deleteTypeEmail: (email: string) => `Для подтверждения введите свой адрес почты: ${email}`,
+    deleteButton: "Удалить насовсем",
+    deleteProblem: "Это не адрес вашей учётной записи. Ничего не удалено.",
     dataAbout:
       "Всё, что Ареопаг хранит о вас на день выгрузки, в формате JSON. Каждая часть называет свои поля. Даты по UTC. То, что сайт держит только для входа, перечислено в leftOut с причиной.",
   },

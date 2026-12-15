@@ -1,7 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { EXPORTED, exportFileName, LEFT_OUT, tablesReferringToPeople } from "./rules";
+import {
+  confirmsDeletion,
+  EXPORTED,
+  exportFileName,
+  LEFT_OUT,
+  tablesReferringToPeople,
+} from "./rules";
 
 const MIGRATIONS = join(__dirname, "..", "..", "migrations");
 
@@ -52,5 +58,34 @@ describe("exportFileName", () => {
     expect(exportFileName("Anna_Maria", day)).toBe("areopagus-anna-maria-2026-12-15.json");
     expect(exportFileName(undefined, day)).toBe("areopagus-account-2026-12-15.json");
     expect(exportFileName("__", day)).toBe("areopagus-account-2026-12-15.json");
+  });
+});
+
+describe("confirmsDeletion", () => {
+  const withCapsule = { handle: "Pavel", email: "p@example.org" };
+  const without = { handle: undefined, email: "p@example.org" };
+
+  it("takes the address of the capsule, however it was copied", () => {
+    for (const typed of [
+      "pavel",
+      " Pavel ",
+      "@pavel",
+      "areopagus.world/pavel",
+      "https://areopagus.world/pavel",
+    ]) {
+      expect(confirmsDeletion(typed, withCapsule), typed).toBe(true);
+    }
+  });
+
+  it("refuses anything else, the e-mail address included when there is a capsule", () => {
+    for (const typed of ["", "  ", "pave", "pavel2", "p@example.org", "areopagus.world/other"]) {
+      expect(confirmsDeletion(typed, withCapsule), typed).toBe(false);
+    }
+    expect(confirmsDeletion(null, withCapsule)).toBe(false);
+  });
+
+  it("takes the e-mail address when there is no capsule", () => {
+    expect(confirmsDeletion(" P@Example.org ", without)).toBe(true);
+    expect(confirmsDeletion("pavel", without)).toBe(false);
   });
 });

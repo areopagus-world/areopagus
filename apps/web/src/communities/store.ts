@@ -11,7 +11,8 @@ export interface Community {
   about: string;
   place: string;
   placeId: string | null;
-  founderId: string;
+  /** Null once the founder has deleted their account; the community stays with its members. */
+  founderId: string | null;
 }
 
 export interface CommunityInput {

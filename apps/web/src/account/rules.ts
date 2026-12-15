@@ -60,3 +60,22 @@ export function tablesReferringToPeople(sql: string): string[] {
   found.delete("");
   return [...found].sort();
 }
+
+/**
+ * Whether what the person typed confirms the deletion: the address of their capsule, or their
+ * e-mail address when they have no capsule. Case and surrounding spaces do not matter; a leading
+ * "@" or the site's name before the address are accepted, since people copy it from their page.
+ */
+export function confirmsDeletion(
+  typed: unknown,
+  person: { handle: string | undefined; email: string },
+): boolean {
+  if (typeof typed !== "string") return false;
+  const clean = typed.trim().toLowerCase();
+  if (clean === "") return false;
+  if (person.handle) {
+    const bare = clean.replace(/^(https?:\/\/)?(www\.)?areopagus\.world\//, "").replace(/^@/, "");
+    return bare === person.handle.toLowerCase();
+  }
+  return clean === person.email.toLowerCase();
+}
