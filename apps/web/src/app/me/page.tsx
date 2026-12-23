@@ -6,15 +6,10 @@ import { countPasskeys } from "@/identity/passkeys";
 import { currentUser } from "@/identity/session";
 import { recipient, rememberLocale } from "@/identity/settings";
 import { getT } from "@/i18n/server";
-import { checkLevel, LEVELS } from "@/snapshots/rules";
-import { levelTitle, SPIRAL_TITLE_MAX } from "@/spiral/rules";
-import { spiralOf } from "@/spiral/store";
 import { PORTRAIT_ACCEPT, PORTRAIT_SIDE, PORTRAIT_UPLOAD_MAX_MB } from "@/spaces/portrait";
 import { HANDLE_FIELD_PATTERN, MAX_SKILLS, TAGLINE_MAX } from "@/spaces/rules";
 import { findSpaceByUser } from "@/spaces/store";
 import { DEFAULT_THEME, THEME_IDS, THEMES } from "@/spaces/themes";
-import { LevelSelect } from "../level-select";
-import { SpiralView } from "../spiral";
 import { PasskeyAdd } from "../passkey-buttons";
 import { sectionTitle, Timeline } from "../timeline";
 import { button, field, Screen } from "../ui";
@@ -50,6 +45,10 @@ const chip = {
   border: "1px solid #6b6259",
   whiteSpace: "nowrap",
 } as const;
+/** How many of the latest entries the capsule page shows; the rest live on /me/chronology. */
+const LATEST = 5;
+const lead = { fontSize: 20, lineHeight: 1.45, margin: "0 0 30px" } as const;
+const more = { cursor: "pointer", color: "#a39b8f", fontSize: 15, padding: "11px 0" } as const;
 const plain = {
   background: "none",
   border: 0,
@@ -61,6 +60,12 @@ const plain = {
   cursor: "pointer",
 } as const;
 
+/**
+ * The page a person runs their capsule from. Without a capsule it asks for three things only: an
+ * address, a name and a look. With one it puts what is done most often on top: the portrait, a
+ * line for what is new, then the page itself. The whole chronology, with levels and the spiral,
+ * has its own page.
+ */
 export default async function Me({
   searchParams,
 }: {
@@ -69,27 +74,21 @@ export default async function Me({
     saved?: string;
     added?: string;
     settings?: string;
-    level?: string;
-    spiral?: string;
     portrait?: string;
   }>;
 }) {
   if (!authEnabled()) notFound();
   const user = await currentUser();
   if (!user) redirect("/login");
-  const [space, query, passkeys, events, me, spiral, { locale, t }] = await Promise.all([
+  const [space, query, passkeys, events, me, { locale, t }] = await Promise.all([
     findSpaceByUser(user.id),
     searchParams,
     countPasskeys(user.id),
     ownTimeline(user.id),
     recipient(user.id),
-    spiralOf({ userId: user.id }, "owner"),
     getT(),
   ]);
   const { problem, saved, added, settings } = query;
-  // A level picked in the spiral narrows the chronology and is the level of the next entry.
-  const level = checkLevel(query.level);
-  const shown = level ? events.filter((event) => event.level === level) : events;
   // E-mails to this person go out in the language they read the network in.
   await rememberLocale(user.id, locale);
   const problems: Record<string, string> = {
@@ -106,7 +105,72 @@ export default async function Me({
     "portrait-size": t.me.problemPortraitSize(PORTRAIT_UPLOAD_MAX_MB),
     "portrait-type": t.me.problemPortraitType,
   };
+  const addressProblem = problem === "format" || problem === "reserved" || problem === "taken";
   const today = new Date().toISOString().slice(0, 10);
+  const address = (
+    <>
+      <label>
+        {t.common.address}
+        <input
+          style={field}
+          name="handle"
+          defaultValue={space?.handle ?? ""}
+          pattern={HANDLE_FIELD_PATTERN}
+          title={t.me.addressTitle}
+          minLength={3}
+          maxLength={30}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          required
+        />
+      </label>
+      <p style={hint}>{t.me.addressHint}</p>
+    </>
+  );
+  const name = (
+    <label>
+      {t.common.name}
+      <input style={field} name="name" defaultValue={space?.name ?? ""} maxLength={80} required />
+    </label>
+  );
+  const look = (
+    <fieldset style={{ border: 0, padding: 0, margin: "0 0 30px", minWidth: 0 }}>
+      <legend style={{ padding: 0, margin: "0 0 10px" }}>{t.me.look}</legend>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        {THEME_IDS.map((id) => {
+          const theme = THEMES[id];
+          return (
+            <label
+              key={id}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                minHeight: 52,
+                padding: "0 18px 0 14px",
+                fontWeight: 600,
+                color: theme.ink,
+                background: theme.bg,
+                border: `2px solid ${theme.ink}`,
+                cursor: "pointer",
+              }}
+            >
+              <input
+                type="radio"
+                name="theme"
+                value={id}
+                defaultChecked={(space?.theme ?? DEFAULT_THEME) === id}
+                style={{ width: 18, height: 18, margin: 0, accentColor: theme.accent }}
+              />
+              {t.me.looks[id]}
+            </label>
+          );
+        })}
+      </div>
+      <p style={{ ...hint, margin: "10px 0 0" }}>{t.me.lookHint}</p>
+    </fieldset>
+  );
   return (
     <Screen title={space ? t.me.titleHave : t.me.titleMake}>
       {problem && problems[problem] ? (
@@ -126,6 +190,29 @@ export default async function Me({
           >{`areopagus.world/${space.handle}`}</a>
         </p>
       ) : null}
+      {space ? null : (
+        <>
+          <p style={lead}>{t.me.makeLead}</p>
+          <form method="post" action="/api/space" encType="multipart/form-data">
+            {address}
+            {name}
+            <label>
+              {t.me.portrait}
+              <input
+                style={{ ...field, padding: "11px 12px" }}
+                type="file"
+                name="portrait"
+                accept={PORTRAIT_ACCEPT}
+              />
+            </label>
+            <p style={hint}>{t.me.portraitHint(PORTRAIT_UPLOAD_MAX_MB)}</p>
+            {look}
+            <button style={button} type="submit">
+              {t.me.create}
+            </button>
+          </form>
+        </>
+      )}
       {space ? (
         <section id="portrait" style={{ margin: "0 0 40px" }}>
           <div
@@ -183,209 +270,110 @@ export default async function Me({
           ) : null}
         </section>
       ) : null}
-      <form method="post" action="/api/space">
-        <label>
-          {t.common.address}
-          <input
-            style={field}
-            name="handle"
-            defaultValue={space?.handle ?? ""}
-            pattern={HANDLE_FIELD_PATTERN}
-            title={t.me.addressTitle}
-            minLength={3}
-            maxLength={30}
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            required
-          />
-        </label>
-        <p style={hint}>{t.me.addressHint}</p>
-        <label>
-          {t.common.name}
-          <input
-            style={field}
-            name="name"
-            defaultValue={space?.name ?? ""}
-            maxLength={80}
-            required
-          />
-        </label>
-        <label>
-          {t.me.tagline}
-          <input
-            style={field}
-            name="tagline"
-            defaultValue={space?.tagline ?? ""}
-            maxLength={TAGLINE_MAX}
-          />
-        </label>
-        <p style={hint}>{t.me.taglineHint(TAGLINE_MAX)}</p>
-        <label>
-          {t.common.place}
-          <PlaceField initialLabel={space?.place ?? ""} initialId={space?.placeId ?? ""} />
-        </label>
-        <p style={hint}>{t.me.placeHint}</p>
-        <label>
-          {t.me.skills}
-          <textarea
-            style={{ ...field, minHeight: 90 }}
-            name="skills"
-            defaultValue={space?.skills.join(", ") ?? ""}
-          />
-        </label>
-        <p style={hint}>{t.me.skillsHint(MAX_SKILLS)}</p>
-        <label>
-          {t.me.about}
-          <textarea
-            style={{ ...field, minHeight: 150 }}
-            name="about"
-            defaultValue={space?.about ?? ""}
-            maxLength={1000}
-          />
-        </label>
-        <fieldset style={{ border: 0, padding: 0, margin: "0 0 30px", minWidth: 0 }}>
-          <legend style={{ padding: 0, margin: "0 0 10px" }}>{t.me.look}</legend>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-            {THEME_IDS.map((id) => {
-              const theme = THEMES[id];
-              return (
-                <label
-                  key={id}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    minHeight: 52,
-                    padding: "0 18px 0 14px",
-                    fontWeight: 600,
-                    color: theme.ink,
-                    background: theme.bg,
-                    border: `2px solid ${theme.ink}`,
-                    cursor: "pointer",
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="theme"
-                    value={id}
-                    defaultChecked={(space?.theme ?? DEFAULT_THEME) === id}
-                    style={{ width: 18, height: 18, margin: 0, accentColor: theme.accent }}
-                  />
-                  {t.me.looks[id]}
-                </label>
-              );
-            })}
-          </div>
-          <p style={{ ...hint, margin: "10px 0 0" }}>{t.me.lookHint}</p>
-        </fieldset>
-        <button style={button} type="submit">
-          {space ? t.me.save : t.me.create}
-        </button>
-      </form>
-      {space && spiral ? (
-        <section id="spiral">
-          <h2 style={sectionTitle}>{t.spiral.ownTitle}</h2>
-          <p style={hint}>{t.spiral.ownLead}</p>
-          {query.spiral === "saved" ? <p>{t.spiral.saved}</p> : null}
-          <SpiralView
-            spiral={spiral}
-            t={t}
-            current={level}
-            href={(pick) => (pick ? `/me?level=${pick}#chronology` : "/me#chronology")}
-          />
-          <details style={{ margin: "22px 0 0" }}>
-            <summary style={{ cursor: "pointer" }}>{t.spiral.settings}</summary>
-            <form method="post" action="/api/spiral" style={{ margin: "18px 0 0" }}>
-              <label style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 0 22px" }}>
-                <input type="checkbox" name="public" defaultChecked={spiral.public} />{" "}
-                {t.spiral.show}
-              </label>
-              {LEVELS.map((each) => {
-                const name = t.snapshots.levels[each - 1]?.name ?? "";
-                const own = spiral.levels.find((item) => item.level === each)?.title ?? "";
-                return (
-                  <label key={each}>
-                    {t.spiral.titleLabel(each, name)}
-                    <input
-                      style={field}
-                      name={`title_${each}`}
-                      defaultValue={own}
-                      placeholder={name}
-                      maxLength={SPIRAL_TITLE_MAX}
-                    />
-                  </label>
-                );
-              })}
-              <button style={button} type="submit">
-                {t.spiral.save}
-              </button>
-            </form>
-          </details>
-        </section>
-      ) : null}
       {space ? (
-        <section id="chronology">
-          <h2 style={sectionTitle}>{t.me.chronology}</h2>
-          <p style={hint}>{t.me.chronologyHint}</p>
-          {added ? <p>{t.me.added}</p> : null}
-          <form method="post" action="/api/events" style={{ margin: "22px 0 44px" }}>
+        <section id="new">
+          <form method="post" action="/api/events">
             <label>
-              {t.common.day}
-              <input style={field} type="date" name="day" defaultValue={today} required />
-            </label>
-            <label>
-              {t.common.whatHappened}
+              {t.me.quick}
               <input style={field} name="title" maxLength={TITLE_MAX} required />
             </label>
-            <label>
-              {t.common.details}
-              <textarea style={{ ...field, minHeight: 110 }} name="body" maxLength={BODY_MAX} />
-            </label>
-            <LevelSelect t={t} selected={level} />
-            {events.length > 0 ? (
-              <label>
-                {t.me.continues}
-                <select style={field} name="continues" defaultValue="">
-                  <option value="">{t.me.standsAlone}</option>
-                  {events.slice(0, 50).map((event) => (
-                    <option key={event.id} value={event.id}>
-                      {event.happenedOn} · {event.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
-            <label style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 0 22px" }}>
-              <input type="checkbox" name="only_me" /> {t.me.onlyMe}
-            </label>
+            <details style={{ margin: "-6px 0 16px" }}>
+              <summary style={more}>{t.me.quickMore}</summary>
+              <div style={{ margin: "12px 0 0" }}>
+                <label>
+                  {t.common.day}
+                  <input style={field} type="date" name="day" defaultValue={today} required />
+                </label>
+                <label>
+                  {t.common.details}
+                  <textarea style={{ ...field, minHeight: 110 }} name="body" maxLength={BODY_MAX} />
+                </label>
+                <label style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <input type="checkbox" name="only_me" /> {t.me.onlyMe}
+                </label>
+              </div>
+            </details>
             <button style={button} type="submit">
               {t.me.addEvent}
             </button>
           </form>
-          {level ? (
-            <p style={hint}>
-              {t.spiral.filtered(levelTitle(spiral?.levels, level, t.snapshots.levels))}{" "}
-              <a href="/me#chronology">{t.spiral.all}</a>
-            </p>
-          ) : null}
-          <Timeline
-            events={shown}
-            action={(event) => (
-              <form method="post" action="/api/events/delete" style={{ margin: "10px 0 0" }}>
-                <input type="hidden" name="id" value={event.id} />
-                <button type="submit" style={plain}>
-                  {t.common.remove}
-                </button>
-              </form>
-            )}
-          />
+          {added ? <p>{t.me.added}</p> : null}
         </section>
       ) : null}
       {space ? (
-        <p style={{ margin: "44px 0 0" }}>
-          <a href="/communities/new">{t.me.startCommunity}</a>
-        </p>
+        <section id="page">
+          <h2 style={sectionTitle}>{t.me.profileTitle}</h2>
+          <form method="post" action="/api/space">
+            {name}
+            <label>
+              {t.me.tagline}
+              <input
+                style={field}
+                name="tagline"
+                defaultValue={space.tagline}
+                maxLength={TAGLINE_MAX}
+              />
+            </label>
+            <p style={hint}>{t.me.taglineHint(TAGLINE_MAX)}</p>
+            <label>
+              {t.common.place}
+              <PlaceField initialLabel={space.place} initialId={space.placeId ?? ""} />
+            </label>
+            <p style={hint}>{t.me.placeHint}</p>
+            <label>
+              {t.me.skills}
+              <textarea
+                style={{ ...field, minHeight: 90 }}
+                name="skills"
+                defaultValue={space.skills.join(", ")}
+              />
+            </label>
+            <p style={hint}>{t.me.skillsHint(MAX_SKILLS)}</p>
+            <label>
+              {t.me.about}
+              <textarea
+                style={{ ...field, minHeight: 150 }}
+                name="about"
+                defaultValue={space.about}
+                maxLength={1000}
+              />
+            </label>
+            {look}
+            <details open={addressProblem} style={{ margin: "0 0 26px" }}>
+              <summary style={more}>{t.me.addressChange}</summary>
+              <div style={{ margin: "12px 0 0" }}>{address}</div>
+            </details>
+            <button style={button} type="submit">
+              {t.me.save}
+            </button>
+          </form>
+        </section>
+      ) : null}
+      {space ? (
+        <section id="chronology">
+          <h2 style={sectionTitle}>{t.me.latest}</h2>
+          {events.length > 0 ? (
+            <Timeline
+              events={events.slice(0, LATEST)}
+              action={(event) => (
+                <form method="post" action="/api/events/delete" style={{ margin: "10px 0 0" }}>
+                  <input type="hidden" name="id" value={event.id} />
+                  <button type="submit" style={plain}>
+                    {t.common.remove}
+                  </button>
+                </form>
+              )}
+            />
+          ) : (
+            <p style={{ ...hint, margin: 0 }}>{t.me.chronologyHint}</p>
+          )}
+          <p style={{ margin: "26px 0 0" }}>
+            <a href="/me/chronology">{t.me.allChronology}</a>
+          </p>
+          <p style={{ margin: "14px 0 0" }}>
+            <a href="/communities/new">{t.me.startCommunity}</a>
+          </p>
+        </section>
       ) : null}
       <section id="account">
         <h2 style={sectionTitle}>{t.me.accountTitle}</h2>

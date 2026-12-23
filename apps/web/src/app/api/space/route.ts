@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { authEnabled, publicOrigin, sameOrigin } from "@/identity/config";
 import { currentUser } from "@/identity/session";
+import { checkUpload, makePortrait, uploadFits } from "@/spaces/portrait";
+import { savePortrait } from "@/spaces/portrait-store";
 import { checkHandle, cleanText, parseSkills, TAGLINE_MAX } from "@/spaces/rules";
 import { findPlace, placeLabel } from "@/places/store";
 import { saveSpace } from "@/spaces/store";
@@ -14,9 +16,12 @@ export async function POST(request: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.redirect(new URL("/login", origin), 303);
 
-  const form = await request.formData();
   const back = (problem: string) =>
     NextResponse.redirect(new URL(`/me?problem=${problem}`, origin), 303);
+  // The form that makes a capsule may carry a portrait: its length is checked before it is read.
+  const withFile = (request.headers.get("content-type") ?? "").startsWith("multipart/form-data");
+  if (withFile && !uploadFits(request.headers.get("content-length"))) return back("portrait-size");
+  const form = await request.formData();
   const checked = checkHandle(form.get("handle"));
   if ("problem" in checked) return back(checked.problem);
   const name = cleanText(form.get("name"), 80);
@@ -37,5 +42,23 @@ export async function POST(request: Request) {
     skills: parseSkills(form.get("skills")),
   });
   if (result === "taken") return back("taken");
+
+  // A portrait sent with the form is set once the capsule exists. A file that cannot be used
+  // does not undo the capsule: the page says what was wrong with the picture.
+  const sent = form.get("portrait");
+  if (sent instanceof Blob && sent.size > 0) {
+    const checked = checkUpload(sent);
+    const made =
+      "problem" in checked
+        ? checked
+        : await makePortrait(new Uint8Array(await checked.file.arrayBuffer()));
+    if ("problem" in made) {
+      return NextResponse.redirect(
+        new URL(`/me?saved=1&problem=${made.problem}#portrait`, origin),
+        303,
+      );
+    }
+    await savePortrait(user.id, made);
+  }
   return NextResponse.redirect(new URL("/me?saved=1", origin), 303);
 }

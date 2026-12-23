@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { checkEvent, eventId } from "@/chronology/rules";
+import { cameFrom, checkEvent, eventId } from "@/chronology/rules";
 import { addEvent } from "@/chronology/store";
 import { authEnabled, publicOrigin, sameOrigin } from "@/identity/config";
 import { currentUser } from "@/identity/session";
 
-/** Adds an event to the signed-in person's chronology from the form on /me. */
+/** Adds an event to the signed-in person's chronology, from the line on /me or the full form. */
 export async function POST(request: Request) {
   if (!authEnabled()) return new NextResponse(null, { status: 404 });
   if (!sameOrigin(request)) return new NextResponse(null, { status: 403 });
@@ -13,8 +13,12 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.redirect(new URL("/login", origin), 303);
 
   const form = await request.formData();
+  const page = cameFrom(form.get("from"));
   const back = (query: string) =>
-    NextResponse.redirect(new URL(`/me?${query}#chronology`, origin), 303);
+    NextResponse.redirect(
+      new URL(`${page}?${query}#${page === "/me" ? "new" : "add"}`, origin),
+      303,
+    );
   const checked = checkEvent({
     day: form.get("day"),
     title: form.get("title"),

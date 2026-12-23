@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkEvent, eventId, parseDay } from "./rules";
+import { cameFrom, checkEvent, eventId, parseDay } from "./rules";
 
 const now = new Date("2026-11-14T12:00:00Z");
 
@@ -79,5 +79,14 @@ describe("eventId", () => {
     );
     expect(eventId("")).toBeUndefined();
     expect(eventId("1; drop table events")).toBeUndefined();
+  });
+});
+
+describe("cameFrom", () => {
+  it("sends the answer back to the page of the whole chronology only when the form says so", () => {
+    expect(cameFrom("chronology")).toBe("/me/chronology");
+    for (const other of [undefined, null, "", "me", "https://example.org", "//example.org", 7]) {
+      expect(cameFrom(other)).toBe("/me");
+    }
   });
 });
