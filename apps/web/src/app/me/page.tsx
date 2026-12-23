@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { BODY_MAX, TITLE_MAX } from "@/chronology/rules";
 import { ownTimeline } from "@/chronology/store";
+import { someoneWaits } from "@/follows/store";
 import { authEnabled } from "@/identity/config";
 import { countPasskeys } from "@/identity/passkeys";
 import { currentUser } from "@/identity/session";
@@ -80,8 +81,9 @@ export default async function Me({
   if (!authEnabled()) notFound();
   const user = await currentUser();
   if (!user) redirect("/login");
-  const [space, query, passkeys, events, me, { locale, t }] = await Promise.all([
+  const [space, waits, query, passkeys, events, me, { locale, t }] = await Promise.all([
     findSpaceByUser(user.id),
+    someoneWaits(user.id),
     searchParams,
     countPasskeys(user.id),
     ownTimeline(user.id),
@@ -369,6 +371,10 @@ export default async function Me({
           )}
           <p style={{ margin: "26px 0 0" }}>
             <a href="/me/chronology">{t.me.allChronology}</a>
+          </p>
+          <p style={{ margin: "14px 0 0" }}>
+            <a href="/me/circle">{t.circle.title}</a>
+            {waits ? <span style={{ color: "#ff4a1c" }}> · {t.circle.waiting}</span> : null}
           </p>
           <p style={{ margin: "14px 0 0" }}>
             <a href="/communities/new">{t.me.startCommunity}</a>
