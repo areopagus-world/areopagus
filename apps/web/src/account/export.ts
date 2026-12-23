@@ -23,7 +23,7 @@ export interface ExportDocument {
 // Each query takes the id of the person as $1 and returns rows ready to be written as they are.
 const QUERIES = {
   account: `select email, lang, notify, created_at from users where id = $1`,
-  capsule: `select s.handle, s.name, s.about, s.place, s.place_id::text, p.name as place_name,
+  capsule: `select s.handle, s.name, s.tagline, s.about, s.theme, s.place, s.place_id::text, p.name as place_name,
       p.country as place_country, s.skills, s.spiral_public, s.created_at, s.updated_at,
       s.hidden_at, s.hidden_note,
       coalesce((select json_agg(json_build_object('level', t.level, 'title', t.title) order by t.level)

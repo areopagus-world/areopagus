@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getLocale } from "@/i18n/server";
+import { DEFAULT_THEME, themeCss } from "@/spaces/themes";
 import { SiteNav } from "./site-nav";
 
 export const metadata: Metadata = {
@@ -19,13 +20,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           href="https://fonts.bunny.net/css?family=unbounded:800|golos-text:400,600"
           rel="stylesheet"
         />
-        <style>{"a{color:inherit}"}</style>
+        {/* The colours of the site as named values, so that a capsule can wear another look. */}
+        <style>{`${themeCss(DEFAULT_THEME)}a{color:inherit}`}</style>
       </head>
       <body
         style={{
           margin: 0,
-          background: "#14110f",
-          color: "#f3efe6",
+          background: "var(--bg)",
+          color: "var(--ink)",
           fontFamily: "'Golos Text', system-ui, sans-serif",
         }}
       >

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LOCALES } from "./locales";
+import { THEME_IDS } from "../spaces/themes";
 import { messagesFor } from "./messages";
 
 /** Every leaf of the messages, functions called with sample values. */
@@ -31,6 +32,12 @@ describe("messages", () => {
     expect(fr.login.store).toBe("Ce que nous conservons et pourquoi :");
     expect(fr.login.sentHelp).toContain("minutes ?");
     expect(fr.common.hidden("x")).toBe("Masqué par un modérateur : x");
+  });
+
+  it("name every look of a capsule in every language", () => {
+    for (const locale of LOCALES) {
+      expect(Object.keys(messagesFor(locale).me.looks).sort()).toEqual([...THEME_IDS].sort());
+    }
   });
 
   it("count in Russian", () => {

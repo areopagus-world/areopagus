@@ -163,7 +163,7 @@ export default async function QuestionPage({
               </form>
             ) : answer.authorId !== user?.id ? (
               <p style={small}>
-                <a href={`/report?answer=${answer.id}`} style={{ color: "#6b645b" }}>
+                <a href={`/report?answer=${answer.id}`} style={{ color: "var(--dim)" }}>
                   {t.common.report}
                 </a>
               </p>
@@ -203,7 +203,7 @@ export default async function QuestionPage({
         {asker ? null : (
           <>
             {" · "}
-            <a href={`/report?question=${question.id}`} style={{ color: "#6b645b" }}>
+            <a href={`/report?question=${question.id}`} style={{ color: "var(--dim)" }}>
               {t.questions.report}
             </a>
           </>

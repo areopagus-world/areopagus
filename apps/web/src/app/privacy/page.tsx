@@ -24,8 +24,9 @@ export default function Privacy() {
             Votre adresse e-mail, pour vous connecter. Elle n’est jamais affichée sur votre page.
           </li>
           <li>
-            Ce que vous écrivez dans votre capsule : adresse de la page, nom, lieu, savoir-faire,
-            présentation. Ces informations sont publiques dès que vous les enregistrez.
+            Ce que vous écrivez dans votre capsule : adresse de la page, nom, une ligne sur vous,
+            lieu, savoir-faire, présentation, ainsi que l’apparence choisie pour la page. Ces
+            informations sont publiques dès que vous les enregistrez.
           </li>
           <li>
             Si vous ajoutez une clé d’accès (passkey) : sa clé publique. L’empreinte ou le visage ne
@@ -125,8 +126,8 @@ export default function Privacy() {
           <ul>
             <li>Your e-mail address, to sign you in. It is never shown on your page.</li>
             <li>
-              What you write in your capsule: page address, name, place, skills, description. It is
-              public as soon as you save it.
+              What you write in your capsule: page address, name, a line about you, place, skills,
+              description, and the look you pick for the page. It is public as soon as you save it.
             </li>
             <li>
               If you add a passkey: its public key. Your fingerprint or face never leave your

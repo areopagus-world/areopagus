@@ -91,6 +91,9 @@ export function cleanText(input: unknown, max: number, multiline = false): strin
   return text.trim().slice(0, max);
 }
 
+/** The one line about a person under their name. Short enough to be read at a glance. */
+export const TAGLINE_MAX = 140;
+
 export const MAX_SKILLS = 12;
 
 /** Skills arrive as one field, separated by commas or new lines. Duplicates are dropped, case ignored. */

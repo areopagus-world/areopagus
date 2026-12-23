@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkHandle, cleanText, MAX_SKILLS, parseSkills } from "./rules";
+import { checkHandle, cleanText, MAX_SKILLS, parseSkills, TAGLINE_MAX } from "./rules";
 
 describe("checkHandle", () => {
   it("accepts letters, digits and inner hyphens, and lower-cases", () => {
@@ -38,6 +38,14 @@ describe("cleanText", () => {
     expect(cleanText("  Anna \n  Maria  ", 50)).toBe("Anna Maria");
     expect(cleanText("abcdef", 3)).toBe("abc");
     expect(cleanText(undefined, 10)).toBe("");
+  });
+
+  it("keeps the line about a person on one line and within its length", () => {
+    expect(cleanText("  I bake bread\nand teach  it ", TAGLINE_MAX)).toBe(
+      "I bake bread and teach it",
+    );
+    expect(cleanText("x".repeat(TAGLINE_MAX + 30), TAGLINE_MAX)).toHaveLength(TAGLINE_MAX);
+    expect(TAGLINE_MAX).toBe(140);
   });
 
   it("keeps paragraphs in multi-line text", () => {

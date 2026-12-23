@@ -7,7 +7,7 @@ import type { Spiral } from "@/spiral/store";
 const mono: CSSProperties = {
   fontFamily: "ui-monospace, Menlo, monospace",
   fontSize: 14,
-  color: "#a39b8f",
+  color: "var(--muted)",
 };
 
 /**
@@ -41,7 +41,7 @@ export function SpiralView({
           const name = t.snapshots.levels[level - 1]?.name ?? "";
           const active = current === level;
           return (
-            <li key={level} style={{ borderTop: "1px solid #2b2621" }}>
+            <li key={level} style={{ borderTop: "1px solid var(--line)" }}>
               <a
                 href={href(active ? undefined : level)}
                 aria-current={active ? "true" : undefined}
@@ -52,7 +52,7 @@ export function SpiralView({
                   gap: 10,
                   padding: "15px 0",
                   textDecoration: "none",
-                  color: "#f3efe6",
+                  color: "var(--ink)",
                   opacity: current && !active ? 0.6 : 1,
                 }}
               >
@@ -72,7 +72,12 @@ export function SpiralView({
                   {title ?? name}
                   {title ? (
                     <span
-                      style={{ display: "block", fontSize: 13, fontWeight: 400, color: "#a39b8f" }}
+                      style={{
+                        display: "block",
+                        fontSize: 13,
+                        fontWeight: 400,
+                        color: "var(--muted)",
+                      }}
                     >
                       {name}
                     </span>
