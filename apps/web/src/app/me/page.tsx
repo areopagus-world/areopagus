@@ -9,8 +9,9 @@ import { getT } from "@/i18n/server";
 import { checkLevel, LEVELS } from "@/snapshots/rules";
 import { levelTitle, SPIRAL_TITLE_MAX } from "@/spiral/rules";
 import { spiralOf } from "@/spiral/store";
-import { HANDLE_FIELD_PATTERN, MAX_SKILLS } from "@/spaces/rules";
+import { HANDLE_FIELD_PATTERN, MAX_SKILLS, TAGLINE_MAX } from "@/spaces/rules";
 import { findSpaceByUser } from "@/spaces/store";
+import { DEFAULT_THEME, THEME_IDS, THEMES } from "@/spaces/themes";
 import { LevelSelect } from "../level-select";
 import { SpiralView } from "../spiral";
 import { PasskeyAdd } from "../passkey-buttons";
@@ -149,6 +150,16 @@ export default async function Me({
           />
         </label>
         <label>
+          {t.me.tagline}
+          <input
+            style={field}
+            name="tagline"
+            defaultValue={space?.tagline ?? ""}
+            maxLength={TAGLINE_MAX}
+          />
+        </label>
+        <p style={hint}>{t.me.taglineHint(TAGLINE_MAX)}</p>
+        <label>
           {t.common.place}
           <PlaceField initialLabel={space?.place ?? ""} initialId={space?.placeId ?? ""} />
         </label>
@@ -171,6 +182,41 @@ export default async function Me({
             maxLength={1000}
           />
         </label>
+        <fieldset style={{ border: 0, padding: 0, margin: "0 0 30px", minWidth: 0 }}>
+          <legend style={{ padding: 0, margin: "0 0 10px" }}>{t.me.look}</legend>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            {THEME_IDS.map((id) => {
+              const theme = THEMES[id];
+              return (
+                <label
+                  key={id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    minHeight: 52,
+                    padding: "0 18px 0 14px",
+                    fontWeight: 600,
+                    color: theme.ink,
+                    background: theme.bg,
+                    border: `2px solid ${theme.ink}`,
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="radio"
+                    name="theme"
+                    value={id}
+                    defaultChecked={(space?.theme ?? DEFAULT_THEME) === id}
+                    style={{ width: 18, height: 18, margin: 0, accentColor: theme.accent }}
+                  />
+                  {t.me.looks[id]}
+                </label>
+              );
+            })}
+          </div>
+          <p style={{ ...hint, margin: "10px 0 0" }}>{t.me.lookHint}</p>
+        </fieldset>
         <button style={button} type="submit">
           {space ? t.me.save : t.me.create}
         </button>

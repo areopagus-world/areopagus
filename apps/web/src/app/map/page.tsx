@@ -93,7 +93,7 @@ export default async function MapPage({
           ))}
         </ul>
       ) : null}
-      <p style={{ fontSize: 13, color: "#6b645b", marginTop: 30 }}>{t.map.credits}</p>
+      <p style={{ fontSize: 13, color: "var(--dim)", marginTop: 30 }}>{t.map.credits}</p>
     </main>
   );
 }

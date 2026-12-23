@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { authEnabled, publicOrigin, sameOrigin } from "@/identity/config";
 import { currentUser } from "@/identity/session";
-import { checkHandle, cleanText, parseSkills } from "@/spaces/rules";
+import { checkHandle, cleanText, parseSkills, TAGLINE_MAX } from "@/spaces/rules";
 import { findPlace, placeLabel } from "@/places/store";
 import { saveSpace } from "@/spaces/store";
+import { checkTheme } from "@/spaces/themes";
 
 /** Saves the signed-in person's space from the form on /me. */
 export async function POST(request: Request) {
@@ -28,6 +29,8 @@ export async function POST(request: Request) {
   const result = await saveSpace(user.id, {
     handle: checked.handle,
     name,
+    tagline: cleanText(form.get("tagline"), TAGLINE_MAX),
+    theme: checkTheme(form.get("theme")),
     about: cleanText(form.get("about"), 1000, true),
     place: picked ? placeLabel(picked) : cleanText(form.get("place"), 80),
     placeId: picked?.id ?? null,

@@ -192,7 +192,7 @@ export async function CommunityPage({
         }
       />
       <p style={{ margin: "64px 0 0", fontSize: 14 }}>
-        <a href={`/report?community=${community.handle}`} style={{ color: "#6b645b" }}>
+        <a href={`/report?community=${community.handle}`} style={{ color: "var(--dim)" }}>
           {t.common.reportPage}
         </a>
       </p>

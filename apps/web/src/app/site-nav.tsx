@@ -1,7 +1,7 @@
 import { LOCALES } from "@/i18n/locales";
 import { getT } from "@/i18n/server";
 
-const link = { color: "#a39b8f", textDecoration: "none" } as const;
+const link = { color: "var(--muted)", textDecoration: "none" } as const;
 
 /** The thin bar on top of every page of the app: home, the places a person goes to, the language. */
 export async function SiteNav() {
@@ -27,7 +27,7 @@ export async function SiteNav() {
           fontWeight: 800,
           fontSize: 16,
           letterSpacing: "-0.02em",
-          color: "#f3efe6",
+          color: "var(--ink)",
           textDecoration: "none",
           marginRight: "auto",
         }}
@@ -46,7 +46,7 @@ export async function SiteNav() {
       <a href="/communities" style={link}>
         {t.nav.communities}
       </a>
-      <a href="/me" style={{ ...link, color: "#f3efe6" }}>
+      <a href="/me" style={{ ...link, color: "var(--ink)" }}>
         {t.nav.me}
       </a>
       <span
@@ -55,7 +55,7 @@ export async function SiteNav() {
       >
         {LOCALES.map((code) =>
           code === locale ? (
-            <span key={code} style={{ color: "#ff4a1c" }} aria-current="true">
+            <span key={code} style={{ color: "var(--accent)" }} aria-current="true">
               {code.toUpperCase()}
             </span>
           ) : (

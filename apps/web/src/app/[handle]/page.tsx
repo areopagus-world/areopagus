@@ -7,6 +7,7 @@ import { recentQuestions } from "@/questions/store";
 import { checkLevel } from "@/snapshots/rules";
 import { checkHandle } from "@/spaces/rules";
 import { findSpaceByHandle } from "@/spaces/store";
+import { DEFAULT_THEME, themeCss } from "@/spaces/themes";
 import { levelTitle } from "@/spiral/rules";
 import { spiralOf } from "@/spiral/store";
 import { CommunityList } from "../community-list";
@@ -72,11 +73,13 @@ export default async function SpacePage({
   const levelName = level ? levelTitle(spiral?.levels, level, t.snapshots.levels) : undefined;
   return (
     <main style={{ maxWidth: 760, margin: "0 auto", padding: "12vh 20px 16vh" }}>
+      {/* The look the person picked dresses the whole page. The rule is built from a fixed list. */}
+      {space.theme === DEFAULT_THEME ? null : <style>{themeCss(space.theme)}</style>}
       <p
         style={{
           fontFamily: "ui-monospace, Menlo, monospace",
           fontSize: 14,
-          color: "#a39b8f",
+          color: "var(--muted)",
           margin: 0,
         }}
       >
@@ -111,8 +114,8 @@ export default async function SpacePage({
               width: 9,
               height: 9,
               borderRadius: "50%",
-              background: "#ff4a1c",
-              boxShadow: "0 0 14px #ff4a1c",
+              background: "var(--accent)",
+              boxShadow: "0 0 14px var(--accent)",
             }}
           />
           {space.placeId ? (
@@ -122,6 +125,20 @@ export default async function SpacePage({
           ) : (
             space.place
           )}
+        </p>
+      ) : null}
+      {space.tagline ? (
+        <p
+          style={{
+            fontSize: "clamp(20px, 3.4vw, 26px)",
+            lineHeight: 1.35,
+            fontWeight: 600,
+            maxWidth: 620,
+            margin: "0 0 28px",
+            overflowWrap: "anywhere",
+          }}
+        >
+          {space.tagline}
         </p>
       ) : null}
       {space.about ? (
@@ -154,7 +171,7 @@ export default async function SpacePage({
                 href={`/search?q=${encodeURIComponent(skill)}`}
                 style={{
                   padding: "9px 14px",
-                  border: "2px solid #f3efe6",
+                  border: "2px solid var(--ink)",
                   fontSize: 16,
                   fontWeight: 600,
                   display: "block",
@@ -176,7 +193,7 @@ export default async function SpacePage({
       {spiral ? (
         <section id="spiral">
           <h2 style={sectionTitle}>{t.spiral.title}</h2>
-          <p style={{ color: "#a39b8f", margin: 0, maxWidth: 620 }}>{t.spiral.lead}</p>
+          <p style={{ color: "var(--muted)", margin: 0, maxWidth: 620 }}>{t.spiral.lead}</p>
           <SpiralView
             spiral={spiral}
             t={t}
@@ -191,7 +208,7 @@ export default async function SpacePage({
         <section id="chronology">
           <h2 style={sectionTitle}>{t.space.chronology}</h2>
           {levelName ? (
-            <p style={{ color: "#a39b8f" }}>
+            <p style={{ color: "var(--muted)" }}>
               {t.spiral.filtered(levelName)}{" "}
               <a href={`/${space.handle}#chronology`}>{t.spiral.all}</a>
             </p>
@@ -207,7 +224,7 @@ export default async function SpacePage({
         </p>
       </section>
       <p style={{ margin: "64px 0 0", fontSize: 14 }}>
-        <a href={`/report?space=${space.handle}`} style={{ color: "#6b645b" }}>
+        <a href={`/report?space=${space.handle}`} style={{ color: "var(--dim)" }}>
           {t.common.reportPage}
         </a>
       </p>

@@ -154,3 +154,6 @@ apps/web/.map-build-*
 # Open data fetched by scripts/data/fetch.mjs
 .data
 .clever.json
+
+# macOS folder metadata
+.DS_Store

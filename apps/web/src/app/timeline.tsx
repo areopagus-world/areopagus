@@ -21,7 +21,7 @@ export async function Timeline({
         listStyle: "none",
         margin: 0,
         padding: "0 0 0 26px",
-        borderLeft: "2px solid #3a342e",
+        borderLeft: "2px solid var(--line)",
       }}
     >
       {events.map((event) => (
@@ -39,12 +39,12 @@ export async function Timeline({
               width: 12,
               height: 12,
               borderRadius: "50%",
-              background: event.visibility === "private" ? "#14110f" : "#ff4a1c",
-              border: "2px solid #ff4a1c",
-              boxShadow: event.visibility === "private" ? "none" : "0 0 14px #ff4a1c",
+              background: event.visibility === "private" ? "var(--bg)" : "var(--accent)",
+              border: "2px solid var(--accent)",
+              boxShadow: event.visibility === "private" ? "none" : "0 0 14px var(--accent)",
             }}
           />
-          <p style={{ margin: 0, fontSize: 14, color: "#a39b8f", letterSpacing: "0.04em" }}>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--muted)", letterSpacing: "0.04em" }}>
             <time dateTime={event.happenedOn}>{formatDay(event.happenedOn, locale)}</time>
             {event.visibility === "private" ? ` · ${t.timeline.onlyYou}` : ""}
             {event.level && t.snapshots.levels[event.level - 1]
@@ -63,13 +63,13 @@ export async function Timeline({
             {event.title}
           </h3>
           {event.continues ? (
-            <p style={{ margin: "6px 0 0", fontSize: 15, color: "#a39b8f" }}>
+            <p style={{ margin: "6px 0 0", fontSize: 15, color: "var(--muted)" }}>
               {t.timeline.continues}{" "}
               <a href={`#e-${event.continues.id}`}>{event.continues.title}</a>
             </p>
           ) : null}
           {event.hidden ? (
-            <p style={{ margin: "6px 0 0", fontSize: 15, color: "#ff4a1c" }}>
+            <p style={{ margin: "6px 0 0", fontSize: 15, color: "var(--accent)" }}>
               {t.common.hidden(event.hiddenNote ?? "")}
             </p>
           ) : null}
@@ -97,7 +97,7 @@ export async function Timeline({
 export function reportEvent(event: TimelineEvent, label: string) {
   return (
     <p style={{ margin: "8px 0 0", fontSize: 14 }}>
-      <a href={`/report?event=${event.id}`} style={{ color: "#6b645b" }}>
+      <a href={`/report?event=${event.id}`} style={{ color: "var(--dim)" }}>
         {label}
       </a>
     </p>

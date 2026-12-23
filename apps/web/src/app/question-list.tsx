@@ -1,7 +1,7 @@
 import { getT } from "@/i18n/server";
 import type { QuestionView } from "@/questions/store";
 
-const mute = { color: "#a39b8f", fontSize: 15 } as const;
+const mute = { color: "var(--muted)", fontSize: 15 } as const;
 
 /** Questions as rows: title, who it is for or where, how many answers. */
 export async function QuestionList({ questions }: { questions: QuestionView[] }) {
@@ -9,7 +9,7 @@ export async function QuestionList({ questions }: { questions: QuestionView[] })
   return (
     <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
       {questions.map((question) => (
-        <li key={question.id} style={{ padding: "14px 0", borderBottom: "1px solid #3a342e" }}>
+        <li key={question.id} style={{ padding: "14px 0", borderBottom: "1px solid var(--line)" }}>
           <a
             href={`/questions/${question.id}`}
             style={{
