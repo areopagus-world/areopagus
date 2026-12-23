@@ -27,7 +27,11 @@ const QUERIES = {
       p.country as place_country, s.skills, s.spiral_public, s.created_at, s.updated_at,
       s.hidden_at, s.hidden_note,
       coalesce((select json_agg(json_build_object('level', t.level, 'title', t.title) order by t.level)
-                from spiral_titles t where t.space_id = s.id), '[]') as spiral_titles
+                from spiral_titles t where t.space_id = s.id), '[]') as spiral_titles,
+      (select json_build_object('mime', sp.mime, 'width', sp.width, 'height', sp.height,
+                'updated_at', sp.updated_at,
+                'base64', translate(encode(sp.image, 'base64'), E'\\n', ''))
+       from space_portraits sp where sp.space_id = s.id) as portrait
     from spaces s left join places p on p.id = s.place_id where s.user_id = $1`,
   passkeys: `select id, encode(public_key, 'base64') as public_key, transports, device_type,
       backed_up, created_at, last_used_at

@@ -18,5 +18,6 @@ A decision that shapes the product or the architecture is written down here once
 | 0012 | [A partner may invite a person to a capsule, never make one for them](0012-partner-invitations.md)        | Proposed | 2026-11-25 |
 | 0013 | [The outline of a place is a small file kept with the app, with its source](0013-place-outlines.md)       | Proposed | 2026-12-14 |
 | 0014 | [What is cut out of the raw layer for a place is kept as small files with the app](0014-derived-files.md) | Proposed | 2026-12-14 |
+| 0015 | [A portrait is a picture the app wrote itself, kept in PostgreSQL](0015-portraits.md)                     | Proposed | 2026-12-23 |
 
 To add one, copy [0000-template.md](0000-template.md), take the next number and open a pull request. Questions still open are in [open-decisions.md](../open-decisions.md).

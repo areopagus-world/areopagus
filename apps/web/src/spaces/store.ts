@@ -13,12 +13,14 @@ export interface Space {
   skills: string[];
   /** Settlement the space is tied to, if the place was picked from the list. */
   placeId: string | null;
+  /** Version of the portrait, for its address; null or absent when the capsule has none. */
+  portrait?: string | null;
   /** Set when a moderator has hidden the space: the reason, shown to its owner. */
   hiddenNote?: string | null;
 }
 
 const COLUMNS =
-  'handle, name, tagline, about, theme, place, skills, place_id::text as "placeId", case when hidden_at is null then null else coalesce(hidden_note, \'\') end as "hiddenNote"';
+  'handle, name, tagline, about, theme, place, skills, place_id::text as "placeId", (select floor(extract(epoch from p.updated_at) * 1000)::bigint::text from space_portraits p where p.space_id = spaces.id) as portrait, case when hidden_at is null then null else coalesce(hidden_note, \'\') end as "hiddenNote"';
 
 /** The database keeps the look as a plain name; one the code no longer knows reads as the default. */
 function known(space: Space | undefined): Space | undefined {

@@ -29,6 +29,11 @@ export default function Privacy() {
             informations sont publiques dès que vous les enregistrez.
           </li>
           <li>
+            Votre portrait, si vous en ajoutez un. Le fichier envoyé n’est pas conservé : le site en
+            tire une petite image carrée, sans les données cachées du fichier (lieu, appareil,
+            date). Cette image est publique.
+          </li>
+          <li>
             Si vous ajoutez une clé d’accès (passkey) : sa clé publique. L’empreinte ou le visage ne
             quittent jamais votre appareil.
           </li>
@@ -128,6 +133,11 @@ export default function Privacy() {
             <li>
               What you write in your capsule: page address, name, a line about you, place, skills,
               description, and the look you pick for the page. It is public as soon as you save it.
+            </li>
+            <li>
+              Your portrait, if you add one. The file you send is not kept: the site makes a small
+              square picture from it, without the hidden data of the file (place, camera, date).
+              That picture is public.
             </li>
             <li>
               If you add a passkey: its public key. Your fingerprint or face never leave your

@@ -94,6 +94,17 @@ const en = {
       "Start typing your town or village and pick it from the list: it lights up on the map.",
     skills: "Skills",
     skillsHint: (max: number) => `What you can do, separated by commas. Up to ${max}.`,
+    portrait: "Portrait",
+    portraitHint: (mb: number) =>
+      `A photo of you, or a picture that stands for you. JPEG, PNG or WebP, up to ${mb} MB. It is cut to a square, made small and stripped of its hidden data, such as where it was taken. Everyone can see it.`,
+    portraitUpload: "Set as portrait",
+    portraitRemove: "Remove the portrait",
+    portraitSaved: "Portrait saved.",
+    portraitRemoved: "Portrait removed.",
+    problemPortraitEmpty: "Choose a picture first.",
+    problemPortraitSize: (mb: number) =>
+      `The picture is larger than ${mb} MB. Choose a smaller one.`,
+    problemPortraitType: "That file is not a JPEG, PNG or WebP picture the site can read.",
     tagline: "One line about you",
     taglineHint: (max: number) =>
       `What you do, or what keeps you busy right now. It stands under your name. Up to ${max} characters.`,
@@ -146,6 +157,7 @@ const en = {
     communities: "Communities",
     questions: "Questions",
     ask: (name: string) => `Ask ${name} a question`,
+    portraitAlt: (name: string) => `Portrait of ${name}`,
   },
   community: {
     kind: "community",
@@ -502,6 +514,16 @@ const fr: Messages = {
       "Tapez le début de votre ville ou village et choisissez-le dans la liste : il s’allume sur la carte.",
     skills: "Savoir-faire",
     skillsHint: (max) => `Ce que vous savez faire, séparé par des virgules. Jusqu’à ${max}.`,
+    portrait: "Portrait",
+    portraitHint: (mb) =>
+      `Une photo de vous, ou une image qui vous représente. JPEG, PNG ou WebP, ${mb} Mo au plus. Elle est recadrée en carré, réduite et débarrassée de ses données cachées, comme le lieu de la prise de vue. Tout le monde peut la voir.`,
+    portraitUpload: "Définir comme portrait",
+    portraitRemove: "Retirer le portrait",
+    portraitSaved: "Portrait enregistré.",
+    portraitRemoved: "Portrait retiré.",
+    problemPortraitEmpty: "Choisissez d’abord une image.",
+    problemPortraitSize: (mb) => `L’image dépasse ${mb} Mo. Choisissez-en une plus légère.`,
+    problemPortraitType: "Ce fichier n’est pas une image JPEG, PNG ou WebP lisible par le site.",
     tagline: "Une ligne sur vous",
     taglineHint: (max) =>
       `Ce que vous faites, ou ce qui vous occupe en ce moment. Elle s’affiche sous votre nom. ${max} caractères au plus.`,
@@ -553,6 +575,7 @@ const fr: Messages = {
     communities: "Communautés",
     questions: "Questions",
     ask: (name) => `Poser une question à ${name}`,
+    portraitAlt: (name) => `Portrait de ${name}`,
   },
   community: {
     kind: "communauté",
@@ -913,6 +936,16 @@ const ru: Messages = {
       "Начните вводить свой город или деревню и выберите из списка: на карте загорится огонь.",
     skills: "Навыки",
     skillsHint: (max) => `Что вы умеете, через запятую. Не больше ${max}.`,
+    portrait: "Фото",
+    portraitHint: (mb) =>
+      `Ваше фото или картинка, которая вас представляет. JPEG, PNG или WebP, до ${mb} МБ. Она обрезается до квадрата и уменьшается, скрытые данные, например место съёмки, из неё убираются. Фото видно всем.`,
+    portraitUpload: "Поставить фото",
+    portraitRemove: "Убрать фото",
+    portraitSaved: "Фото сохранено.",
+    portraitRemoved: "Фото убрано.",
+    problemPortraitEmpty: "Сначала выберите картинку.",
+    problemPortraitSize: (mb) => `Картинка больше ${mb} МБ. Выберите поменьше.`,
+    problemPortraitType: "Этот файл не картинка JPEG, PNG или WebP, которую сайт может прочитать.",
     tagline: "Одна строка о себе",
     taglineHint: (max) =>
       `Чем вы занимаетесь или чем заняты сейчас. Стоит под именем. До ${max} знаков.`,
@@ -964,6 +997,7 @@ const ru: Messages = {
     communities: "Сообщества",
     questions: "Вопросы",
     ask: () => "Задать вопрос",
+    portraitAlt: (name) => `Фото: ${name}`,
   },
   community: {
     kind: "сообщество",

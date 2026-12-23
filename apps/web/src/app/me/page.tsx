@@ -9,6 +9,7 @@ import { getT } from "@/i18n/server";
 import { checkLevel, LEVELS } from "@/snapshots/rules";
 import { levelTitle, SPIRAL_TITLE_MAX } from "@/spiral/rules";
 import { spiralOf } from "@/spiral/store";
+import { PORTRAIT_ACCEPT, PORTRAIT_SIDE, PORTRAIT_UPLOAD_MAX_MB } from "@/spaces/portrait";
 import { HANDLE_FIELD_PATTERN, MAX_SKILLS, TAGLINE_MAX } from "@/spaces/rules";
 import { findSpaceByUser } from "@/spaces/store";
 import { DEFAULT_THEME, THEME_IDS, THEMES } from "@/spaces/themes";
@@ -70,6 +71,7 @@ export default async function Me({
     settings?: string;
     level?: string;
     spiral?: string;
+    portrait?: string;
   }>;
 }) {
   if (!authEnabled()) notFound();
@@ -100,6 +102,9 @@ export default async function Me({
     "event-space": t.me.problemEventSpace,
     "event-full": t.me.problemEventFull,
     confirm: t.me.deleteProblem,
+    "portrait-empty": t.me.problemPortraitEmpty,
+    "portrait-size": t.me.problemPortraitSize(PORTRAIT_UPLOAD_MAX_MB),
+    "portrait-type": t.me.problemPortraitType,
   };
   const today = new Date().toISOString().slice(0, 10);
   return (
@@ -120,6 +125,63 @@ export default async function Me({
             style={{ color: "#ff4a1c" }}
           >{`areopagus.world/${space.handle}`}</a>
         </p>
+      ) : null}
+      {space ? (
+        <section id="portrait" style={{ margin: "0 0 40px" }}>
+          <div
+            style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px 22px" }}
+          >
+            {space.portrait && space.hiddenNote == null ? (
+              <img
+                src={`/${space.handle}/portrait?v=${space.portrait}`}
+                alt={t.space.portraitAlt(space.name)}
+                width={PORTRAIT_SIDE}
+                height={PORTRAIT_SIDE}
+                style={{ display: "block", width: 112, height: 112, objectFit: "cover" }}
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                style={{
+                  width: 112,
+                  height: 112,
+                  boxSizing: "border-box",
+                  border: "2px dashed #6b6259",
+                }}
+              />
+            )}
+            <form
+              method="post"
+              action="/api/portrait"
+              encType="multipart/form-data"
+              style={{ flex: "1 1 260px", minWidth: 0 }}
+            >
+              <label>
+                {t.me.portrait}
+                <input
+                  style={{ ...field, padding: "11px 12px", margin: "10px 0 12px" }}
+                  type="file"
+                  name="portrait"
+                  accept={PORTRAIT_ACCEPT}
+                  required
+                />
+              </label>
+              <button style={ghost} type="submit">
+                {t.me.portraitUpload}
+              </button>
+            </form>
+          </div>
+          <p style={{ ...hint, margin: "14px 0 0" }}>{t.me.portraitHint(PORTRAIT_UPLOAD_MAX_MB)}</p>
+          {query.portrait === "saved" ? <p>{t.me.portraitSaved}</p> : null}
+          {query.portrait === "removed" ? <p>{t.me.portraitRemoved}</p> : null}
+          {space.portrait ? (
+            <form method="post" action="/api/portrait/remove" style={{ margin: "6px 0 0" }}>
+              <button type="submit" style={{ ...plain, padding: "11px 0" }}>
+                {t.me.portraitRemove}
+              </button>
+            </form>
+          ) : null}
+        </section>
       ) : null}
       <form method="post" action="/api/space">
         <label>
