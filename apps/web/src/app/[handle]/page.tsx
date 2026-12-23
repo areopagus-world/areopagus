@@ -5,6 +5,7 @@ import { communitiesOfSpace, findCommunity } from "@/communities/store";
 import { getT } from "@/i18n/server";
 import { recentQuestions } from "@/questions/store";
 import { checkLevel } from "@/snapshots/rules";
+import { PORTRAIT_SIDE } from "@/spaces/portrait";
 import { checkHandle } from "@/spaces/rules";
 import { findSpaceByHandle } from "@/spaces/store";
 import { DEFAULT_THEME, themeCss } from "@/spaces/themes";
@@ -75,29 +76,50 @@ export default async function SpacePage({
     <main style={{ maxWidth: 760, margin: "0 auto", padding: "12vh 20px 16vh" }}>
       {/* The look the person picked dresses the whole page. The rule is built from a fixed list. */}
       {space.theme === DEFAULT_THEME ? null : <style>{themeCss(space.theme)}</style>}
-      <p
+      <header
         style={{
-          fontFamily: "ui-monospace, Menlo, monospace",
-          fontSize: 14,
-          color: "var(--muted)",
-          margin: 0,
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "flex-end",
+          gap: "20px 28px",
+          margin: "0 0 22px",
         }}
       >
-        areopagus.world/{space.handle}
-      </p>
-      <h1
-        style={{
-          fontFamily: "Unbounded, system-ui, sans-serif",
-          fontWeight: 800,
-          fontSize: "clamp(40px, 9vw, 96px)",
-          lineHeight: 0.98,
-          letterSpacing: "-0.03em",
-          margin: "18px 0 22px",
-          overflowWrap: "anywhere",
-        }}
-      >
-        {space.name}
-      </h1>
+        {space.portrait ? (
+          <img
+            src={`/${space.handle}/portrait?v=${space.portrait}`}
+            alt={t.space.portraitAlt(space.name)}
+            width={PORTRAIT_SIDE}
+            height={PORTRAIT_SIDE}
+            style={{ display: "block", width: 148, height: 148, objectFit: "cover", flex: "none" }}
+          />
+        ) : null}
+        <div style={{ flex: "1 1 280px", minWidth: 0 }}>
+          <p
+            style={{
+              fontFamily: "ui-monospace, Menlo, monospace",
+              fontSize: 14,
+              color: "var(--muted)",
+              margin: 0,
+            }}
+          >
+            areopagus.world/{space.handle}
+          </p>
+          <h1
+            style={{
+              fontFamily: "Unbounded, system-ui, sans-serif",
+              fontWeight: 800,
+              fontSize: "clamp(40px, 9vw, 96px)",
+              lineHeight: 0.98,
+              letterSpacing: "-0.03em",
+              margin: "18px 0 0",
+              overflowWrap: "anywhere",
+            }}
+          >
+            {space.name}
+          </h1>
+        </div>
+      </header>
       {space.place ? (
         <p
           style={{
