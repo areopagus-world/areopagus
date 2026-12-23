@@ -2,19 +2,25 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { publicTimeline } from "@/chronology/store";
 import { communitiesOfSpace, findCommunity } from "@/communities/store";
+import { CIRCLE_SHOWN, tie } from "@/follows/rules";
+import { circleOf, followsBetween } from "@/follows/store";
+import { authEnabled } from "@/identity/config";
+import { currentUser } from "@/identity/session";
 import { getT } from "@/i18n/server";
 import { recentQuestions } from "@/questions/store";
 import { checkLevel } from "@/snapshots/rules";
 import { PORTRAIT_SIDE } from "@/spaces/portrait";
 import { checkHandle } from "@/spaces/rules";
-import { findSpaceByHandle } from "@/spaces/store";
+import { findSpaceByHandle, findSpaceByUser } from "@/spaces/store";
 import { DEFAULT_THEME, themeCss } from "@/spaces/themes";
 import { levelTitle } from "@/spiral/rules";
 import { spiralOf } from "@/spiral/store";
 import { CommunityList } from "../community-list";
+import { PeopleGrid } from "../people";
 import { QuestionList } from "../question-list";
 import { SpiralView } from "../spiral";
 import { reportEvent, sectionTitle, Timeline } from "../timeline";
+import { button } from "../ui";
 import { CommunityPage } from "./community";
 
 export const dynamic = "force-dynamic";
@@ -60,9 +66,10 @@ export default async function SpacePage({
       <CommunityPage community={community} />
     );
   }
-  const [all, communities, questions, spiral, query, { t }] = await Promise.all([
+  const [all, communities, circle, questions, spiral, query, { t }] = await Promise.all([
     publicTimeline(space.handle),
     communitiesOfSpace(space.handle),
+    circleOf(space.handle, CIRCLE_SHOWN),
     recentQuestions({ toHandle: space.handle }),
     spiralOf({ handle: space.handle }, "public"),
     searchParams,
@@ -72,6 +79,22 @@ export default async function SpacePage({
   const level = spiral ? checkLevel(query.level) : undefined;
   const events = level ? all.filter((event) => event.level === level) : all;
   const levelName = level ? levelTitle(spiral?.levels, level, t.snapshots.levels) : undefined;
+  // Who is looking: the owner, a person with a capsule of their own, or anyone else.
+  const visitor = authEnabled() ? await currentUser() : undefined;
+  const mine = visitor ? await findSpaceByUser(visitor.id) : undefined;
+  const own = mine?.handle === space.handle;
+  const bond =
+    visitor && mine && !own
+      ? await followsBetween(visitor.id, space.handle).then((b) => tie(b.iFollow, b.followsMe))
+      : undefined;
+  const follows = bond === "following" || bond === "circle";
+  const act = { ...button, padding: "12px 20px", fontSize: 17 } as const;
+  const actGhost = {
+    ...act,
+    background: "transparent",
+    color: "var(--ink)",
+    borderColor: "var(--ink)",
+  } as const;
   return (
     <main style={{ maxWidth: 760, margin: "0 auto", padding: "12vh 20px 16vh" }}>
       {/* The look the person picked dresses the whole page. The rule is built from a fixed list. */}
@@ -176,6 +199,77 @@ export default async function SpacePage({
           {space.about}
         </p>
       ) : null}
+      {authEnabled() ? (
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: "12px 16px",
+            margin: "0 0 40px",
+          }}
+        >
+          {own ? (
+            <a href="/me" style={{ ...actGhost, textDecoration: "none" }}>
+              {t.space.edit}
+            </a>
+          ) : bond ? (
+            <form method="post" action="/api/follows">
+              <input type="hidden" name="handle" value={space.handle} />
+              <input type="hidden" name="action" value={follows ? "unfollow" : "follow"} />
+              <button
+                type="submit"
+                style={
+                  follows
+                    ? actGhost
+                    : {
+                        ...act,
+                        background: "var(--ink)",
+                        color: "var(--bg)",
+                        borderColor: "var(--ink)",
+                      }
+                }
+              >
+                {follows
+                  ? t.circle.unfollow
+                  : bond === "follower"
+                    ? t.circle.followBack
+                    : t.circle.follow}
+              </button>
+            </form>
+          ) : (
+            <a
+              href={visitor ? "/me" : "/login"}
+              style={{
+                ...act,
+                background: "var(--ink)",
+                color: "var(--bg)",
+                borderColor: "var(--ink)",
+                textDecoration: "none",
+              }}
+            >
+              {t.circle.follow}
+            </a>
+          )}
+          {own ? null : (
+            <a
+              href={`/questions/new?to=${space.handle}`}
+              style={{ ...actGhost, textDecoration: "none" }}
+            >
+              {t.space.askShort}
+            </a>
+          )}
+          {bond && bond !== "none" ? (
+            <span style={{ color: "var(--muted)", fontSize: 16 }}>
+              {bond === "circle"
+                ? t.circle.inCircle
+                : bond === "following"
+                  ? t.circle.youFollow
+                  : t.circle.followsYou}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       {space.skills.length > 0 ? (
         <ul
           style={{
@@ -205,6 +299,12 @@ export default async function SpacePage({
             </li>
           ))}
         </ul>
+      ) : null}
+      {circle.length > 0 ? (
+        <section id="circle">
+          <h2 style={sectionTitle}>{t.circle.circle}</h2>
+          <PeopleGrid people={circle} />
+        </section>
       ) : null}
       {communities.length > 0 ? (
         <section>

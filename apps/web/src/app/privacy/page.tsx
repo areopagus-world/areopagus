@@ -34,6 +34,11 @@ export default function Privacy() {
             date). Cette image est publique.
           </li>
           <li>
+            Les capsules que vous suivez. Cette information n’est visible que de vous et de la
+            personne suivie. Quand deux personnes se suivent l’une l’autre, leurs deux pages le
+            montrent. Le site ne compte pas les abonnés et n’affiche aucun nombre.
+          </li>
+          <li>
             Si vous ajoutez une clé d’accès (passkey) : sa clé publique. L’empreinte ou le visage ne
             quittent jamais votre appareil.
           </li>
@@ -138,6 +143,11 @@ export default function Privacy() {
               Your portrait, if you add one. The file you send is not kept: the site makes a small
               square picture from it, without the hidden data of the file (place, camera, date).
               That picture is public.
+            </li>
+            <li>
+              The capsules you follow. Only you and the person you follow see it. When two people
+              follow each other, both pages show it. The site does not count followers and shows no
+              numbers.
             </li>
             <li>
               If you add a passkey: its public key. Your fingerprint or face never leave your

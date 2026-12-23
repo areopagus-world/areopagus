@@ -13,6 +13,7 @@ export interface ExportDocument {
   passkeys: Record<string, unknown>[];
   chronology: Record<string, unknown>[];
   chronologyLinks: Record<string, unknown>[];
+  follows: Record<string, unknown>[];
   communities: Record<string, unknown>[];
   questions: Record<string, unknown>[];
   answers: Record<string, unknown>[];
@@ -51,6 +52,14 @@ const QUERIES = {
     left join spaces s on s.id = e.space_id
     where e.author_id = $1 or s.user_id = $1
     order by l.created_at`,
+  follows: `select 'you follow' as direction, them.handle, them.name, f.created_at
+    from follows f join spaces me on me.id = f.follower_id join spaces them on them.id = f.followed_id
+    where me.user_id = $1
+    union all
+    select 'follows you', them.handle, them.name, f.created_at
+    from follows f join spaces me on me.id = f.followed_id join spaces them on them.id = f.follower_id
+    where me.user_id = $1
+    order by created_at`,
   communities: `select c.handle, c.name, c.about, c.place, m.role, m.joined_at,
       c.founder_id = $1 as founded, c.created_at
     from communities c
@@ -100,6 +109,7 @@ export async function exportFor(userId: string, about: string): Promise<ExportDo
       passkeys: await rows(QUERIES.passkeys),
       chronology: await rows(QUERIES.chronology),
       chronologyLinks: await rows(QUERIES.chronologyLinks),
+      follows: await rows(QUERIES.follows),
       communities: await rows(QUERIES.communities),
       questions: await rows(QUERIES.questions),
       answers: await rows(QUERIES.answers),
