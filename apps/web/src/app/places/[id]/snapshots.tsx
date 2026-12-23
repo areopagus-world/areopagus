@@ -206,7 +206,7 @@ export function Snapshots({
             <Deeds data={deeds.get(view.level)} t={t} />
             {access === "record" ? (
               <p style={mute}>
-                <a href={`/me?level=${view.level}#chronology`}>{t.snapshots.addDeed}</a>
+                <a href={`/me/chronology?level=${view.level}#add`}>{t.snapshots.addDeed}</a>
               </p>
             ) : null}
           </div>

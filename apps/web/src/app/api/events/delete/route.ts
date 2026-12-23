@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { eventId } from "@/chronology/rules";
+import { cameFrom, eventId } from "@/chronology/rules";
 import { removeEvent } from "@/chronology/store";
 import { authEnabled, publicOrigin, sameOrigin } from "@/identity/config";
 import { currentUser } from "@/identity/session";
@@ -11,7 +11,8 @@ export async function POST(request: Request) {
   const origin = publicOrigin(request);
   const user = await currentUser();
   if (!user) return NextResponse.redirect(new URL("/login", origin), 303);
-  const id = eventId((await request.formData()).get("id"));
+  const form = await request.formData();
+  const id = eventId(form.get("id"));
   if (id) await removeEvent(user.id, id);
-  return NextResponse.redirect(new URL("/me#chronology", origin), 303);
+  return NextResponse.redirect(new URL(`${cameFrom(form.get("from"))}#chronology`, origin), 303);
 }

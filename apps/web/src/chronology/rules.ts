@@ -53,3 +53,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export function eventId(input: unknown): string | undefined {
   return typeof input === "string" && UUID.test(input) ? input : undefined;
 }
+
+/**
+ * The page a chronology form was sent from, so that the answer lands where the person was: the
+ * page of the whole chronology, or the capsule page for anything else.
+ */
+export function cameFrom(input: unknown): "/me/chronology" | "/me" {
+  return input === "chronology" ? "/me/chronology" : "/me";
+}
