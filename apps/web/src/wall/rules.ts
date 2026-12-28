@@ -43,3 +43,12 @@ export function mayWrite(wall: {
 export function checkNote(input: unknown): string {
   return cleanText(input, NOTE_MAX, true);
 }
+
+/**
+ * Whether the owner of a wall gets an e-mail about a note that was just written. Only the first
+ * note by someone else since the owner last opened the wall sends one: later notes wait on the
+ * wall, so a busy wall cannot fill a mailbox.
+ */
+export function tellsOwner(note: { own: boolean; unseenByOthers: number }): boolean {
+  return !note.own && note.unseenByOthers === 1;
+}

@@ -70,3 +70,39 @@ export async function removeNote(userId: string, id: string): Promise<void> {
     [userId, id],
   );
 }
+
+// A note counts as news for the owner of a wall when someone else wrote it after the owner last
+// opened the wall, it is not hidden, and neither is its author.
+const NEWS = `from wall_notes n join spaces a on a.id = n.author_id
+  where n.space_id = w.id and n.author_id <> w.id and n.created_at > w.wall_seen_at
+    and n.hidden_at is null and a.hidden_at is null`;
+
+/**
+ * The owner of the wall behind a handle, and how many notes by others they have not seen yet.
+ * The number decides whether an e-mail goes out; it is never shown to anyone.
+ */
+export async function wallOwner(
+  handle: string,
+): Promise<{ userId: string; unseenByOthers: number } | undefined> {
+  const { rows } = await getPool().query<{ userId: string; unseenByOthers: number }>(
+    `select w.user_id as "userId", (select count(*)::int ${NEWS}) as "unseenByOthers"
+     from spaces w where w.handle = $1 and w.hidden_at is null`,
+    [handle],
+  );
+  return rows[0];
+}
+
+/** Whether someone wrote on the person's wall since they last opened it. A yes or a no. */
+export async function wallHasNews(userId: string): Promise<boolean> {
+  const { rows } = await getPool().query<{ news: boolean }>(
+    `select exists (select 1 ${NEWS}) as news
+     from spaces w where w.user_id = $1 and w.wall <> 'off'`,
+    [userId],
+  );
+  return rows[0]?.news ?? false;
+}
+
+/** The owner has opened their wall: what is on it now is no longer news. */
+export async function markWallSeen(userId: string): Promise<void> {
+  await getPool().query("update spaces set wall_seen_at = now() where user_id = $1", [userId]);
+}

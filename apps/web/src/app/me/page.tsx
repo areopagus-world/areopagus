@@ -12,6 +12,7 @@ import { HANDLE_FIELD_PATTERN, MAX_SKILLS, TAGLINE_MAX } from "@/spaces/rules";
 import { findSpaceByUser } from "@/spaces/store";
 import { DEFAULT_THEME, THEME_IDS, THEMES } from "@/spaces/themes";
 import { WALL_SETTINGS } from "@/wall/rules";
+import { wallHasNews } from "@/wall/store";
 import { PasskeyAdd } from "../passkey-buttons";
 import { sectionTitle, Timeline } from "../timeline";
 import { button, field, Screen } from "../ui";
@@ -82,9 +83,10 @@ export default async function Me({
   if (!authEnabled()) notFound();
   const user = await currentUser();
   if (!user) redirect("/login");
-  const [space, waits, query, passkeys, events, me, { locale, t }] = await Promise.all([
+  const [space, waits, wallNews, query, passkeys, events, me, { locale, t }] = await Promise.all([
     findSpaceByUser(user.id),
     someoneWaits(user.id),
+    wallHasNews(user.id),
     searchParams,
     countPasskeys(user.id),
     ownTimeline(user.id),
@@ -398,6 +400,12 @@ export default async function Me({
           <p style={{ margin: "26px 0 0" }}>
             <a href="/me/chronology">{t.me.allChronology}</a>
           </p>
+          {space.wall === "off" ? null : (
+            <p style={{ margin: "14px 0 0" }}>
+              <a href={`/${space.handle}#wall`}>{t.wall.mine}</a>
+              {wallNews ? <span style={{ color: "#ff4a1c" }}> · {t.wall.news}</span> : null}
+            </p>
+          )}
           <p style={{ margin: "14px 0 0" }}>
             <a href="/me/circle">{t.circle.title}</a>
             {waits ? <span style={{ color: "#ff4a1c" }}> · {t.circle.waiting}</span> : null}

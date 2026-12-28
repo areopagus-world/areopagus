@@ -40,7 +40,9 @@ export default function Privacy() {
           </li>
           <li>
             Les mots que vous écrivez sur le mur d’une capsule, et ceux que d’autres écrivent sur le
-            vôtre. Ils sont publics. Vous pouvez retirer les vôtres, et tout mot de votre mur.
+            vôtre. Ils sont publics. Vous pouvez retirer les vôtres, et tout mot de votre mur. Quand
+            quelqu’un écrit sur votre mur, un seul e-mail vous prévient, tant que vous n’avez pas
+            rouvert le mur ; vous pouvez couper ces e-mails.
           </li>
           <li>
             Si vous ajoutez une clé d’accès (passkey) : sa clé publique. L’empreinte ou le visage ne
@@ -155,7 +157,9 @@ export default function Privacy() {
             </li>
             <li>
               The notes you write on the wall of a capsule, and those others write on yours. They
-              are public. You can remove your own notes, and any note on your wall.
+              are public. You can remove your own notes, and any note on your wall. When someone
+              writes on your wall, one e-mail tells you, and no more until you open the wall again;
+              you can turn these e-mails off.
             </li>
             <li>
               If you add a passkey: its public key. Your fingerprint or face never leave your

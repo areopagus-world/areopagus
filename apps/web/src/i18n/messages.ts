@@ -133,7 +133,7 @@ const en = {
     addEvent: "Add to chronology",
     startCommunity: "Start a community",
     emails: "E-mails",
-    notify: "Tell me by e-mail when someone asks me a question or answers mine",
+    notify: "Tell me by e-mail when someone asks me a question, answers mine or writes on my wall",
     saveSettings: "Save",
     settingsSaved: "Saved.",
     signedInAs: (email: string) =>
@@ -189,6 +189,8 @@ const en = {
   },
   wall: {
     title: "Wall",
+    mine: "My wall",
+    news: "there is something new",
     write: (name: string) => `Leave ${name} a note`,
     writeOwn: "Write on your wall",
     post: "Post",
@@ -461,6 +463,9 @@ const en = {
       "If you did not ask for it, ignore this message: nothing happens without the link.",
     questionSubject: "A question for you on Areopagus",
     answerSubject: "An answer to your question on Areopagus",
+    wallSubject: "A note on your wall on Areopagus",
+    wallFrom: (name: string) => `${name} wrote on your wall:`,
+    wallOnce: "You get one e-mail until you open your wall: later notes wait for you there.",
     footer: (settings: string) =>
       `You get this because you have a capsule on Areopagus. To stop these e-mails: ${settings}`,
   },
@@ -598,7 +603,8 @@ const fr: Messages = {
     addEvent: "Ajouter à la chronologie",
     startCommunity: "Créer une communauté",
     emails: "E-mails",
-    notify: "Me prévenir par e-mail quand on me pose une question ou qu’on répond à la mienne",
+    notify:
+      "Me prévenir par e-mail quand on me pose une question, qu’on répond à la mienne ou qu’on écrit sur mon mur",
     saveSettings: "Enregistrer",
     settingsSaved: "Enregistré.",
     signedInAs: (email) => `Connecté avec ${email}. Votre e-mail n’apparaît jamais sur votre page.`,
@@ -653,6 +659,8 @@ const fr: Messages = {
   },
   wall: {
     title: "Mur",
+    mine: "Mon mur",
+    news: "il y a du nouveau",
     write: (name) => `Laisser un mot à ${name}`,
     writeOwn: "Écrire sur votre mur",
     post: "Publier",
@@ -936,6 +944,10 @@ const fr: Messages = {
       "Si vous ne l’avez pas demandé, ignorez ce message : rien ne se passe sans le lien.",
     questionSubject: "Une question pour vous sur Areopagus",
     answerSubject: "Une réponse à votre question sur Areopagus",
+    wallSubject: "Un mot sur votre mur sur Areopagus",
+    wallFrom: (name) => `${name} a écrit sur votre mur :`,
+    wallOnce:
+      "Vous recevez un seul e-mail tant que vous n’avez pas ouvert votre mur : les autres mots vous y attendent.",
     footer: (settings) =>
       `Vous recevez ce message parce que vous avez une capsule sur Areopagus. Pour ne plus recevoir ces e-mails : ${settings}`,
   },
@@ -1066,7 +1078,7 @@ const ru: Messages = {
     addEvent: "Добавить в хронологию",
     startCommunity: "Создать сообщество",
     emails: "Письма",
-    notify: "Сообщать на почту, когда мне задают вопрос или отвечают на мой",
+    notify: "Сообщать на почту, когда мне задают вопрос, отвечают на мой или пишут на моей стене",
     saveSettings: "Сохранить",
     settingsSaved: "Сохранено.",
     signedInAs: (email) => `Вы вошли как ${email}. Ваша почта никогда не показывается на странице.`,
@@ -1121,6 +1133,8 @@ const ru: Messages = {
   },
   wall: {
     title: "Стена",
+    mine: "Моя стена",
+    news: "есть новое",
     write: (name) => `Написать на стене: ${name}`,
     writeOwn: "Написать на своей стене",
     post: "Написать",
@@ -1393,6 +1407,9 @@ const ru: Messages = {
       "Если вы её не запрашивали, просто удалите письмо: без ссылки ничего не произойдёт.",
     questionSubject: "Вам задали вопрос в Ареопаге",
     answerSubject: "На ваш вопрос ответили в Ареопаге",
+    wallSubject: "Запись на вашей стене в Ареопаге",
+    wallFrom: (name) => `${name} пишет на вашей стене:`,
+    wallOnce: "Письмо приходит одно, пока вы не откроете стену: остальные записи ждут там.",
     footer: (settings) =>
       `Вы получили письмо, потому что у вас есть капсула в Ареопаге. Отключить такие письма: ${settings}`,
   },

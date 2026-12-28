@@ -17,7 +17,7 @@ import { DEFAULT_THEME, themeCss } from "@/spaces/themes";
 import { levelTitle } from "@/spiral/rules";
 import { spiralOf } from "@/spiral/store";
 import { mayWrite, NOTE_MAX, WALL_SHOWN } from "@/wall/rules";
-import { wallOf } from "@/wall/store";
+import { markWallSeen, wallOf } from "@/wall/store";
 import { CommunityList } from "../community-list";
 import { Face, PeopleGrid } from "../people";
 import { QuestionList } from "../question-list";
@@ -93,6 +93,8 @@ export default async function SpacePage({
       ? await followsBetween(visitor.id, space.handle).then((b) => tie(b.iFollow, b.followsMe))
       : undefined;
   const follows = bond === "following" || bond === "circle";
+  // The owner looking at their own page has seen what is on the wall.
+  if (own && visitor && notes.length > 0) await markWallSeen(visitor.id);
   const canWrite = mayWrite({ setting: space.wall, own, hasCapsule: Boolean(mine), tie: bond });
   const wallProblems: Record<string, string> = {
     "note-closed": t.wall.problemClosed,

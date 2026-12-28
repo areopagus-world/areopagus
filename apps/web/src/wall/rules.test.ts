@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkNote, checkWall, DEFAULT_WALL, mayWrite, NOTE_MAX } from "./rules";
+import { checkNote, checkWall, DEFAULT_WALL, mayWrite, NOTE_MAX, tellsOwner } from "./rules";
 
 describe("checkWall", () => {
   it("takes the three settings and reads anything else as the default", () => {
@@ -57,5 +57,21 @@ describe("checkNote", () => {
 
   it("answers an empty text for nothing, blanks or something that is not text", () => {
     for (const empty of ["", "   \n ", undefined, null, 7]) expect(checkNote(empty)).toBe("");
+  });
+});
+
+describe("tellsOwner", () => {
+  it("sends one e-mail for the first note by someone else since the owner looked", () => {
+    expect(tellsOwner({ own: false, unseenByOthers: 1 })).toBe(true);
+  });
+
+  it("sends none for later notes, which wait on the wall", () => {
+    expect(tellsOwner({ own: false, unseenByOthers: 2 })).toBe(false);
+    expect(tellsOwner({ own: false, unseenByOthers: 11 })).toBe(false);
+  });
+
+  it("sends none when the owner writes on their own wall", () => {
+    expect(tellsOwner({ own: true, unseenByOthers: 0 })).toBe(false);
+    expect(tellsOwner({ own: true, unseenByOthers: 1 })).toBe(false);
   });
 });
