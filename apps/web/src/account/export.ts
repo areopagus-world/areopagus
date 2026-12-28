@@ -15,6 +15,8 @@ export interface ExportDocument {
   chronologyLinks: Record<string, unknown>[];
   follows: Record<string, unknown>[];
   wall: Record<string, unknown>[];
+  intents: Record<string, unknown>[];
+  intentCompanions: Record<string, unknown>[];
   communities: Record<string, unknown>[];
   questions: Record<string, unknown>[];
   answers: Record<string, unknown>[];
@@ -38,7 +40,7 @@ const QUERIES = {
   passkeys: `select id, encode(public_key, 'base64') as public_key, transports, device_type,
       backed_up, created_at, last_used_at
     from passkeys where user_id = $1 order by created_at`,
-  chronology: `select e.id, e.happened_on::text, e.title, e.body, e.visibility, e.level,
+  chronology: `select e.id, e.happened_on::text, e.title, e.body, e.visibility, e.level, e.intent_id,
       e.place_id::text, p.name as place_name, c.handle as community, e.created_at,
       e.hidden_at, e.hidden_note
     from events e
@@ -69,6 +71,20 @@ const QUERIES = {
     select 'on your wall', me.handle, a.handle, n.body, n.created_at, n.hidden_at, n.hidden_note
     from wall_notes n join spaces me on me.id = n.space_id join spaces a on a.id = n.author_id
     where me.user_id = $1 and a.id <> me.id
+    order by created_at`,
+  intents: `select i.id, i.body, i.due_on::text, p.name as place_name, i.created_at, i.closed_at,
+           i.outcome, i.outcome_note, i.hidden_at, i.hidden_note
+    from intents i join spaces me on me.id = i.space_id left join places p on p.id = i.place_id
+    where me.user_id = $1 order by i.created_at`,
+  intentCompanions: `select 'you stand with' as direction, o.handle, i.body, c.created_at
+    from intent_companions c join spaces me on me.id = c.space_id
+    join intents i on i.id = c.intent_id join spaces o on o.id = i.space_id
+    where me.user_id = $1
+    union all
+    select 'stands with you', them.handle, i.body, c.created_at
+    from intent_companions c join intents i on i.id = c.intent_id
+    join spaces me on me.id = i.space_id join spaces them on them.id = c.space_id
+    where me.user_id = $1
     order by created_at`,
   communities: `select c.handle, c.name, c.about, c.place, m.role, m.joined_at,
       c.founder_id = $1 as founded, c.created_at
@@ -121,6 +137,8 @@ export async function exportFor(userId: string, about: string): Promise<ExportDo
       chronologyLinks: await rows(QUERIES.chronologyLinks),
       follows: await rows(QUERIES.follows),
       wall: await rows(QUERIES.wall),
+      intents: await rows(QUERIES.intents),
+      intentCompanions: await rows(QUERIES.intentCompanions),
       communities: await rows(QUERIES.communities),
       questions: await rows(QUERIES.questions),
       answers: await rows(QUERIES.answers),

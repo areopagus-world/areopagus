@@ -27,7 +27,12 @@ export async function POST(request: Request) {
     level: form.get("level"),
   });
   if ("problem" in checked) return back(`problem=${checked.problem}`);
-  const result = await addEvent(user.id, checked, eventId(form.get("continues")));
+  const result = await addEvent(
+    user.id,
+    checked,
+    eventId(form.get("continues")),
+    form.get("step") != null,
+  );
   if (result === "no-space") return back("problem=event-space");
   if (result === "full") return back("problem=event-full");
   return back("added=1");

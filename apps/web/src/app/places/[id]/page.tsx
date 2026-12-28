@@ -4,7 +4,9 @@ import { placeDeeds } from "@/chronology/store";
 import { communitiesAt } from "@/communities/store";
 import { authEnabled } from "@/identity/config";
 import { currentUser } from "@/identity/session";
+import { formatDay } from "@/i18n/locales";
 import { getT } from "@/i18n/server";
+import { intentsAt } from "@/intents/store";
 import { recentQuestions } from "@/questions/store";
 import { boundaryFor } from "@/places/boundary";
 import { BOUNDARIES } from "@/places/boundaries";
@@ -15,6 +17,7 @@ import { checkLevel, type Level } from "@/snapshots/rules";
 import { ownSnapshots, placeSnapshots } from "@/snapshots/store";
 import { findSpaceByUser } from "@/spaces/store";
 import { CommunityList } from "../../community-list";
+import { Faces } from "../../people";
 import { QuestionList } from "../../question-list";
 import { Screen } from "../../ui";
 import { PlaceOutline } from "./outline";
@@ -43,20 +46,31 @@ export default async function PlacePage({
   const place = await findPlace((await params).id);
   if (!place) notFound();
   const user = authEnabled() ? await currentUser() : undefined;
-  const [spaces, communities, questions, views, own, deeds, mySpace, query, { t }] =
-    await Promise.all([
-      spacesAt(place.id),
-      communitiesAt(place.id),
-      recentQuestions({ placeId: place.id }),
-      placeSnapshots(place.id),
-      user
-        ? ownSnapshots(user.id, place.id)
-        : Promise.resolve(new Map<Level, { value: number; day: string }>()),
-      placeDeeds(place.id),
-      user ? findSpaceByUser(user.id) : Promise.resolve(undefined),
-      searchParams,
-      getT(),
-    ]);
+  const [
+    spaces,
+    intents,
+    communities,
+    questions,
+    views,
+    own,
+    deeds,
+    mySpace,
+    query,
+    { locale, t },
+  ] = await Promise.all([
+    spacesAt(place.id),
+    intentsAt(place.id),
+    communitiesAt(place.id),
+    recentQuestions({ placeId: place.id }),
+    placeSnapshots(place.id),
+    user
+      ? ownSnapshots(user.id, place.id)
+      : Promise.resolve(new Map<Level, { value: number; day: string }>()),
+    placeDeeds(place.id),
+    user ? findSpaceByUser(user.id) : Promise.resolve(undefined),
+    searchParams,
+    getT(),
+  ]);
   const access: SnapshotAccess = !authEnabled()
     ? "off"
     : !user
@@ -91,6 +105,37 @@ export default async function PlacePage({
           ))}
         </ul>
       )}
+      {intents.length > 0 ? (
+        <section id="intents">
+          <h2 style={{ fontSize: 22, margin: "40px 0 6px" }}>{t.intent.here}</h2>
+          <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+            {intents.map((intent) => (
+              <li key={intent.id} style={{ padding: "18px 0", borderBottom: "1px solid #3a342e" }}>
+                <p style={{ margin: 0, fontSize: 21, lineHeight: 1.3, fontWeight: 600 }}>
+                  <a
+                    href={`/${intent.owner.handle}#intent`}
+                    style={{ color: "inherit", textDecoration: "none" }}
+                  >
+                    {intent.body}
+                  </a>
+                </p>
+                <p style={{ margin: "6px 0 0", fontSize: 15, color: "#a39b8f" }}>
+                  <a href={`/${intent.owner.handle}`}>{intent.owner.name}</a> ·{" "}
+                  {t.intent.by(formatDay(intent.dueOn, locale))}
+                </p>
+                {intent.companions.length > 0 ? (
+                  <div
+                    style={{ display: "flex", alignItems: "center", gap: 12, margin: "10px 0 0" }}
+                  >
+                    <span style={{ color: "#a39b8f", fontSize: 15 }}>{t.intent.with}</span>
+                    <Faces people={intent.companions} />
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {communities.length > 0 ? (
         <>
           <h2 style={{ fontSize: 22, margin: "40px 0 6px" }}>{t.place.communities}</h2>

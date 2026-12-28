@@ -6,7 +6,10 @@ import { authEnabled } from "@/identity/config";
 import { countPasskeys } from "@/identity/passkeys";
 import { currentUser } from "@/identity/session";
 import { recipient, rememberLocale } from "@/identity/settings";
+import { formatDay } from "@/i18n/locales";
 import { getT } from "@/i18n/server";
+import { INTENT_MAX, isOverdue, OUTCOME_NOTE_MAX } from "@/intents/rules";
+import { ownIntent, ownPastIntents } from "@/intents/store";
 import { PORTRAIT_ACCEPT, PORTRAIT_SIDE, PORTRAIT_UPLOAD_MAX_MB } from "@/spaces/portrait";
 import { HANDLE_FIELD_PATTERN, MAX_SKILLS, TAGLINE_MAX } from "@/spaces/rules";
 import { findSpaceByUser } from "@/spaces/store";
@@ -78,21 +81,25 @@ export default async function Me({
     added?: string;
     settings?: string;
     portrait?: string;
+    intent?: string;
   }>;
 }) {
   if (!authEnabled()) notFound();
   const user = await currentUser();
   if (!user) redirect("/login");
-  const [space, waits, wallNews, query, passkeys, events, me, { locale, t }] = await Promise.all([
-    findSpaceByUser(user.id),
-    someoneWaits(user.id),
-    wallHasNews(user.id),
-    searchParams,
-    countPasskeys(user.id),
-    ownTimeline(user.id),
-    recipient(user.id),
-    getT(),
-  ]);
+  const [space, waits, wallNews, intent, pastIntents, query, passkeys, events, me, { locale, t }] =
+    await Promise.all([
+      findSpaceByUser(user.id),
+      someoneWaits(user.id),
+      wallHasNews(user.id),
+      ownIntent(user.id),
+      ownPastIntents(user.id),
+      searchParams,
+      countPasskeys(user.id),
+      ownTimeline(user.id),
+      recipient(user.id),
+      getT(),
+    ]);
   const { problem, saved, added, settings } = query;
   // E-mails to this person go out in the language they read the network in.
   await rememberLocale(user.id, locale);
@@ -106,6 +113,9 @@ export default async function Me({
     "event-space": t.me.problemEventSpace,
     "event-full": t.me.problemEventFull,
     confirm: t.me.deleteProblem,
+    "intent-text": t.intent.problemText,
+    "intent-date": t.intent.problemDate,
+    "intent-open": t.intent.problemOpen,
     "portrait-empty": t.me.problemPortraitEmpty,
     "portrait-size": t.me.problemPortraitSize(PORTRAIT_UPLOAD_MAX_MB),
     "portrait-type": t.me.problemPortraitType,
@@ -276,12 +286,107 @@ export default async function Me({
         </section>
       ) : null}
       {space ? (
+        <section id="intent" style={{ margin: "0 0 40px" }}>
+          <p style={{ margin: "0 0 10px", fontSize: 22, fontWeight: 700 }}>{t.intent.title}</p>
+          {query.intent === "written" ? <p>{t.intent.written}</p> : null}
+          {query.intent === "closed" ? <p>{t.intent.closed}</p> : null}
+          {query.intent === "removed" ? <p>{t.intent.removed}</p> : null}
+          {intent ? (
+            <>
+              <p style={{ margin: 0, fontSize: 21, lineHeight: 1.35, fontWeight: 600 }}>
+                {intent.body}
+              </p>
+              <p style={{ ...hint, margin: "6px 0 0" }}>
+                {t.intent.by(formatDay(intent.dueOn, locale))}
+                {isOverdue(intent.dueOn) ? ` · ${t.intent.overdue}` : ""}
+              </p>
+              <details style={{ margin: "6px 0 0" }}>
+                <summary style={more}>{t.intent.close}</summary>
+                <form method="post" action="/api/intent/close" style={{ margin: "12px 0 0" }}>
+                  <label style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 44 }}>
+                    <input type="radio" name="outcome" value="done" required />{" "}
+                    {t.intent.outcomeDone}
+                  </label>
+                  <label style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 44 }}>
+                    <input type="radio" name="outcome" value="left" required />{" "}
+                    {t.intent.outcomeLeft}
+                  </label>
+                  <label style={{ display: "block", margin: "12px 0 0" }}>
+                    {t.intent.note}
+                    <textarea
+                      style={{ ...field, minHeight: 80 }}
+                      name="note"
+                      maxLength={OUTCOME_NOTE_MAX}
+                    />
+                  </label>
+                  <button style={ghost} type="submit">
+                    {t.intent.closeButton}
+                  </button>
+                </form>
+                <form method="post" action="/api/intent/remove" style={{ margin: "16px 0 0" }}>
+                  <input type="hidden" name="id" value={intent.id} />
+                  <button type="submit" style={plain}>
+                    {t.intent.remove}
+                  </button>
+                </form>
+              </details>
+            </>
+          ) : (
+            <form method="post" action="/api/intent">
+              <label>
+                {t.intent.what}
+                <input style={field} name="body" maxLength={INTENT_MAX} required />
+              </label>
+              <p style={hint}>{t.intent.whatHint(INTENT_MAX)}</p>
+              <label>
+                {t.intent.when}
+                <input style={field} type="date" name="due" min={today} required />
+              </label>
+              <button style={ghost} type="submit">
+                {t.intent.save}
+              </button>
+              <p style={{ ...hint, margin: "14px 0 0" }}>{t.intent.once}</p>
+            </form>
+          )}
+          {pastIntents.length > 0 ? (
+            <details style={{ margin: "6px 0 0" }}>
+              <summary style={more}>{t.intent.past}</summary>
+              <ul style={{ listStyle: "none", margin: "6px 0 0", padding: 0 }}>
+                {pastIntents.map((past) => (
+                  <li key={past.id} style={{ padding: "12px 0", borderTop: "1px solid #3a342e" }}>
+                    <p style={{ margin: 0 }}>{past.body}</p>
+                    <p style={{ ...hint, margin: "4px 0 6px" }}>
+                      {t.intent.by(formatDay(past.dueOn, locale))} ·{" "}
+                      {past.outcome === "done" ? t.intent.done : t.intent.left}
+                      {past.outcomeNote ? `: ${past.outcomeNote}` : ""}
+                    </p>
+                    <form method="post" action="/api/intent/remove">
+                      <input type="hidden" name="id" value={past.id} />
+                      <button type="submit" style={plain}>
+                        {t.intent.remove}
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </section>
+      ) : null}
+      {space ? (
         <section id="new">
           <form method="post" action="/api/events">
             <label>
               {t.me.quick}
               <input style={field} name="title" maxLength={TITLE_MAX} required />
             </label>
+            {intent ? (
+              <label
+                style={{ display: "flex", alignItems: "center", gap: 10, margin: "-6px 0 12px" }}
+              >
+                <input type="checkbox" name="step" /> {t.intent.step}
+              </label>
+            ) : null}
             <details style={{ margin: "-6px 0 16px" }}>
               <summary style={more}>{t.me.quickMore}</summary>
               <div style={{ margin: "12px 0 0" }}>

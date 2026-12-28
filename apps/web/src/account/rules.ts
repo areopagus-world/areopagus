@@ -15,6 +15,8 @@ export const EXPORTED: Record<string, string> = {
   space_portraits: "capsule.portrait",
   follows: "follows",
   wall_notes: "wall",
+  intents: "intents",
+  intent_companions: "intentCompanions",
   passkeys: "passkeys",
   events: "chronology",
   event_links: "chronologyLinks",

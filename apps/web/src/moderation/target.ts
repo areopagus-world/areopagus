@@ -3,7 +3,7 @@ import { checkHandle } from "@/spaces/rules";
 import { findTarget, type Target, type TargetKind } from "./store";
 
 /** Kinds named by id rather than by address. */
-export const BY_ID: TargetKind[] = ["event", "question", "answer", "note"];
+export const BY_ID: TargetKind[] = ["event", "question", "answer", "note", "intent"];
 
 /** Reads which thing is being reported from form fields or query parameters. */
 export async function targetFrom(get: (name: string) => unknown): Promise<Target | undefined> {

@@ -1,7 +1,8 @@
 import { getPool } from "@/db/pool";
 import { MAX_REPORTS_PER_DAY, type ReportInput } from "./rules";
 
-export type TargetKind = "space" | "community" | "event" | "question" | "answer" | "note";
+export type TargetKind =
+  "space" | "community" | "event" | "question" | "answer" | "note" | "intent";
 
 export interface Target {
   kind: TargetKind;
@@ -19,6 +20,7 @@ const TABLE: Record<TargetKind, string> = {
   question: "questions",
   answer: "answers",
   note: "wall_notes",
+  intent: "intents",
 };
 
 /** Finds what is being reported, as long as it is publicly visible. */
@@ -62,6 +64,18 @@ export async function findTarget(kind: TargetKind, key: string): Promise<Target 
           label: answer.body.length > 60 ? `${answer.body.slice(0, 60)}...` : answer.body,
           path: `/questions/${answer.question_id}#a-${answer.id}`,
         }
+      : undefined;
+  }
+  if (kind === "intent") {
+    const { rows } = await pool.query<{ id: string; body: string; handle: string }>(
+      `select i.id, i.body, o.handle::text
+       from intents i join spaces o on o.id = i.space_id
+       where i.id = $1 and i.hidden_at is null and o.hidden_at is null`,
+      [key],
+    );
+    const intent = rows[0];
+    return intent
+      ? { kind, id: intent.id, label: intent.body, path: `/${intent.handle}#intent` }
       : undefined;
   }
   if (kind === "note") {

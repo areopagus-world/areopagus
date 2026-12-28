@@ -118,3 +118,27 @@ export function PeopleRows({
     </ul>
   );
 }
+
+/** People as a row of small faces, each a link named after its person. No numbers. */
+export function Faces({ people }: { people: Person[] }) {
+  return (
+    <ul
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 8,
+        listStyle: "none",
+        margin: 0,
+        padding: 0,
+      }}
+    >
+      {people.map((person) => (
+        <li key={person.handle}>
+          <a href={`/${person.handle}`} title={person.name} aria-label={person.name}>
+            <Face person={person} size={40} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}

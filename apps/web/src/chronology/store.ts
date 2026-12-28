@@ -51,12 +51,14 @@ export async function ownTimeline(userId: string): Promise<TimelineEvent[]> {
 
 /**
  * Adds an event to the person's chronology. `continuesId` must be one of their own events.
+ * With `step` the event is marked as a step towards the intent the capsule has open, if any.
  * Returns "no-space" when the person has no space yet and "full" at the limit.
  */
 export async function addEvent(
   userId: string,
   event: EventInput,
   continuesId: string | undefined,
+  step = false,
 ): Promise<"added" | "no-space" | "full"> {
   const client = await getPool().connect();
   try {
@@ -72,8 +74,10 @@ export async function addEvent(
       return own ? "full" : "no-space";
     }
     const created = await client.query<{ id: string }>(
-      `insert into events (space_id, author_id, happened_on, title, body, place_id, visibility, level)
-       values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+      `insert into events (space_id, author_id, happened_on, title, body, place_id, visibility, level, intent_id)
+       values ($1, $2, $3, $4, $5, $6, $7, $8,
+               case when $9 then (select id from intents where space_id = $1 and closed_at is null) end)
+       returning id`,
       [
         own.id,
         userId,
@@ -83,6 +87,7 @@ export async function addEvent(
         own.place_id,
         event.visibility,
         event.level,
+        step,
       ],
     );
     if (continuesId) {

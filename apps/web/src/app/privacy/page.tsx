@@ -45,6 +45,12 @@ export default function Privacy() {
             rouvert le mur ; vous pouvez couper ces e-mails.
           </li>
           <li>
+            Votre intention : une ligne et un jour, publics, avec le lieu de votre capsule. Les
+            capsules qui s’y joignent sont montrées à côté d’elle, et vous êtes montré à côté de
+            celles que vous rejoignez. Une intention ne se réécrit pas ; vous pouvez la clore ou la
+            retirer.
+          </li>
+          <li>
             Si vous ajoutez une clé d’accès (passkey) : sa clé publique. L’empreinte ou le visage ne
             quittent jamais votre appareil.
           </li>
@@ -160,6 +166,11 @@ export default function Privacy() {
               are public. You can remove your own notes, and any note on your wall. When someone
               writes on your wall, one e-mail tells you, and no more until you open the wall again;
               you can turn these e-mails off.
+            </li>
+            <li>
+              Your intent: one line and a day, public, with the place of your capsule. Capsules that
+              stand with it are shown next to it, and you are shown next to those you stand with. An
+              intent is not rewritten; you can close it or remove it.
             </li>
             <li>
               If you add a passkey: its public key. Your fingerprint or face never leave your

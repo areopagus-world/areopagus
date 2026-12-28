@@ -21,5 +21,6 @@ A decision that shapes the product or the architecture is written down here once
 | 0015 | [A portrait is a picture the app wrote itself, kept in PostgreSQL](0015-portraits.md)                           | Proposed | 2026-12-23 |
 | 0016 | [Following is one-sided; two who follow each other are a circle; nobody is counted](0016-follows-and-circle.md) | Proposed | 2026-12-23 |
 | 0017 | [A capsule has a wall, and its owner decides who writes on it](0017-wall.md)                                    | Proposed | 2026-12-28 |
+| 0018 | [A capsule carries an intent: one line and a day, never rewritten](0018-intent.md)                              | Proposed | 2026-12-28 |
 
 To add one, copy [0000-template.md](0000-template.md), take the next number and open a pull request. Questions still open are in [open-decisions.md](../open-decisions.md).
