@@ -14,6 +14,9 @@ export interface ExportDocument {
   chronology: Record<string, unknown>[];
   chronologyLinks: Record<string, unknown>[];
   follows: Record<string, unknown>[];
+  wall: Record<string, unknown>[];
+  intents: Record<string, unknown>[];
+  intentCompanions: Record<string, unknown>[];
   communities: Record<string, unknown>[];
   questions: Record<string, unknown>[];
   answers: Record<string, unknown>[];
@@ -24,7 +27,7 @@ export interface ExportDocument {
 // Each query takes the id of the person as $1 and returns rows ready to be written as they are.
 const QUERIES = {
   account: `select email, lang, notify, created_at from users where id = $1`,
-  capsule: `select s.handle, s.name, s.tagline, s.about, s.theme, s.place, s.place_id::text, p.name as place_name,
+  capsule: `select s.handle, s.name, s.tagline, s.about, s.theme, s.wall, s.place, s.place_id::text, p.name as place_name,
       p.country as place_country, s.skills, s.spiral_public, s.created_at, s.updated_at,
       s.hidden_at, s.hidden_note,
       coalesce((select json_agg(json_build_object('level', t.level, 'title', t.title) order by t.level)
@@ -37,7 +40,7 @@ const QUERIES = {
   passkeys: `select id, encode(public_key, 'base64') as public_key, transports, device_type,
       backed_up, created_at, last_used_at
     from passkeys where user_id = $1 order by created_at`,
-  chronology: `select e.id, e.happened_on::text, e.title, e.body, e.visibility, e.level,
+  chronology: `select e.id, e.happened_on::text, e.title, e.body, e.visibility, e.level, e.intent_id,
       e.place_id::text, p.name as place_name, c.handle as community, e.created_at,
       e.hidden_at, e.hidden_note
     from events e
@@ -58,6 +61,29 @@ const QUERIES = {
     union all
     select 'follows you', them.handle, them.name, f.created_at
     from follows f join spaces me on me.id = f.followed_id join spaces them on them.id = f.follower_id
+    where me.user_id = $1
+    order by created_at`,
+  wall: `select 'you wrote' as direction, w.handle as wall, me.handle as author, n.body,
+           n.created_at, n.hidden_at, n.hidden_note
+    from wall_notes n join spaces me on me.id = n.author_id join spaces w on w.id = n.space_id
+    where me.user_id = $1
+    union all
+    select 'on your wall', me.handle, a.handle, n.body, n.created_at, n.hidden_at, n.hidden_note
+    from wall_notes n join spaces me on me.id = n.space_id join spaces a on a.id = n.author_id
+    where me.user_id = $1 and a.id <> me.id
+    order by created_at`,
+  intents: `select i.id, i.body, i.due_on::text, p.name as place_name, i.created_at, i.closed_at,
+           i.outcome, i.outcome_note, i.hidden_at, i.hidden_note
+    from intents i join spaces me on me.id = i.space_id left join places p on p.id = i.place_id
+    where me.user_id = $1 order by i.created_at`,
+  intentCompanions: `select 'you stand with' as direction, o.handle, i.body, c.created_at
+    from intent_companions c join spaces me on me.id = c.space_id
+    join intents i on i.id = c.intent_id join spaces o on o.id = i.space_id
+    where me.user_id = $1
+    union all
+    select 'stands with you', them.handle, i.body, c.created_at
+    from intent_companions c join intents i on i.id = c.intent_id
+    join spaces me on me.id = i.space_id join spaces them on them.id = c.space_id
     where me.user_id = $1
     order by created_at`,
   communities: `select c.handle, c.name, c.about, c.place, m.role, m.joined_at,
@@ -110,6 +136,9 @@ export async function exportFor(userId: string, about: string): Promise<ExportDo
       chronology: await rows(QUERIES.chronology),
       chronologyLinks: await rows(QUERIES.chronologyLinks),
       follows: await rows(QUERIES.follows),
+      wall: await rows(QUERIES.wall),
+      intents: await rows(QUERIES.intents),
+      intentCompanions: await rows(QUERIES.intentCompanions),
       communities: await rows(QUERIES.communities),
       questions: await rows(QUERIES.questions),
       answers: await rows(QUERIES.answers),

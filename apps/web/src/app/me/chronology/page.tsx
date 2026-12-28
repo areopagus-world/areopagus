@@ -4,6 +4,7 @@ import { ownTimeline } from "@/chronology/store";
 import { authEnabled } from "@/identity/config";
 import { currentUser } from "@/identity/session";
 import { getT } from "@/i18n/server";
+import { ownIntent } from "@/intents/store";
 import { checkLevel, LEVELS } from "@/snapshots/rules";
 import { findSpaceByUser } from "@/spaces/store";
 import { levelTitle, SPIRAL_TITLE_MAX } from "@/spiral/rules";
@@ -40,8 +41,9 @@ export default async function Chronology({
   if (!authEnabled()) notFound();
   const user = await currentUser();
   if (!user) redirect("/login");
-  const [space, query, events, spiral, { t }] = await Promise.all([
+  const [space, intent, query, events, spiral, { t }] = await Promise.all([
     findSpaceByUser(user.id),
+    ownIntent(user.id),
     searchParams,
     ownTimeline(user.id),
     spiralOf({ userId: user.id }, "owner"),
@@ -97,6 +99,11 @@ export default async function Chronology({
                   </option>
                 ))}
               </select>
+            </label>
+          ) : null}
+          {intent ? (
+            <label style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 0 14px" }}>
+              <input type="checkbox" name="step" /> {t.intent.step}
             </label>
           ) : null}
           <label style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 0 22px" }}>

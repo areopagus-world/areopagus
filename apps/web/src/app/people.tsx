@@ -8,7 +8,7 @@ function initial(name: string): string {
 }
 
 /** The face of a capsule in a list: its portrait, or the first letter of its name in a frame. */
-function Face({ person, size }: { person: Person; size: number | "fill" }) {
+export function Face({ person, size }: { person: Person; size: number | "fill" }) {
   const box =
     size === "fill"
       ? ({ width: "100%", height: "auto", aspectRatio: "1 / 1" } as const)
@@ -113,6 +113,30 @@ export function PeopleRows({
             ) : null}
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>{action(person)}</div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** People as a row of small faces, each a link named after its person. No numbers. */
+export function Faces({ people }: { people: Person[] }) {
+  return (
+    <ul
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 8,
+        listStyle: "none",
+        margin: 0,
+        padding: 0,
+      }}
+    >
+      {people.map((person) => (
+        <li key={person.handle}>
+          <a href={`/${person.handle}`} title={person.name} aria-label={person.name}>
+            <Face person={person} size={40} />
+          </a>
         </li>
       ))}
     </ul>

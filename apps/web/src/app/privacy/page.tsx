@@ -39,6 +39,18 @@ export default function Privacy() {
             montrent. Le site ne compte pas les abonnés et n’affiche aucun nombre.
           </li>
           <li>
+            Les mots que vous écrivez sur le mur d’une capsule, et ceux que d’autres écrivent sur le
+            vôtre. Ils sont publics. Vous pouvez retirer les vôtres, et tout mot de votre mur. Quand
+            quelqu’un écrit sur votre mur, un seul e-mail vous prévient, tant que vous n’avez pas
+            rouvert le mur ; vous pouvez couper ces e-mails.
+          </li>
+          <li>
+            Votre intention : une ligne et un jour, publics, avec le lieu de votre capsule. Les
+            capsules qui s’y joignent sont montrées à côté d’elle, et vous êtes montré à côté de
+            celles que vous rejoignez. Une intention ne se réécrit pas ; vous pouvez la clore ou la
+            retirer.
+          </li>
+          <li>
             Si vous ajoutez une clé d’accès (passkey) : sa clé publique. L’empreinte ou le visage ne
             quittent jamais votre appareil.
           </li>
@@ -148,6 +160,17 @@ export default function Privacy() {
               The capsules you follow. Only you and the person you follow see it. When two people
               follow each other, both pages show it. The site does not count followers and shows no
               numbers.
+            </li>
+            <li>
+              The notes you write on the wall of a capsule, and those others write on yours. They
+              are public. You can remove your own notes, and any note on your wall. When someone
+              writes on your wall, one e-mail tells you, and no more until you open the wall again;
+              you can turn these e-mails off.
+            </li>
+            <li>
+              Your intent: one line and a day, public, with the place of your capsule. Capsules that
+              stand with it are shown next to it, and you are shown next to those you stand with. An
+              intent is not rewritten; you can close it or remove it.
             </li>
             <li>
               If you add a passkey: its public key. Your fingerprint or face never leave your
