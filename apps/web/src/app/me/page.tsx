@@ -11,6 +11,8 @@ import { PORTRAIT_ACCEPT, PORTRAIT_SIDE, PORTRAIT_UPLOAD_MAX_MB } from "@/spaces
 import { HANDLE_FIELD_PATTERN, MAX_SKILLS, TAGLINE_MAX } from "@/spaces/rules";
 import { findSpaceByUser } from "@/spaces/store";
 import { DEFAULT_THEME, THEME_IDS, THEMES } from "@/spaces/themes";
+import { WALL_SETTINGS } from "@/wall/rules";
+import { wallHasNews } from "@/wall/store";
 import { PasskeyAdd } from "../passkey-buttons";
 import { sectionTitle, Timeline } from "../timeline";
 import { button, field, Screen } from "../ui";
@@ -81,9 +83,10 @@ export default async function Me({
   if (!authEnabled()) notFound();
   const user = await currentUser();
   if (!user) redirect("/login");
-  const [space, waits, query, passkeys, events, me, { locale, t }] = await Promise.all([
+  const [space, waits, wallNews, query, passkeys, events, me, { locale, t }] = await Promise.all([
     findSpaceByUser(user.id),
     someoneWaits(user.id),
+    wallHasNews(user.id),
     searchParams,
     countPasskeys(user.id),
     ownTimeline(user.id),
@@ -341,6 +344,31 @@ export default async function Me({
               />
             </label>
             {look}
+            <fieldset style={{ border: 0, padding: 0, margin: "0 0 30px", minWidth: 0 }}>
+              <legend style={{ padding: 0, margin: "0 0 10px" }}>{t.wall.setting}</legend>
+              {WALL_SETTINGS.map((setting) => (
+                <label
+                  key={setting}
+                  style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 44 }}
+                >
+                  <input
+                    type="radio"
+                    name="wall"
+                    value={setting}
+                    defaultChecked={space.wall === setting}
+                    style={{
+                      width: 20,
+                      height: 20,
+                      margin: 0,
+                      accentColor: "#ff4a1c",
+                      flex: "none",
+                    }}
+                  />
+                  {t.wall.settings[setting]}
+                </label>
+              ))}
+              <p style={{ ...hint, margin: "10px 0 0" }}>{t.wall.settingHint}</p>
+            </fieldset>
             <details open={addressProblem} style={{ margin: "0 0 26px" }}>
               <summary style={more}>{t.me.addressChange}</summary>
               <div style={{ margin: "12px 0 0" }}>{address}</div>
@@ -372,6 +400,12 @@ export default async function Me({
           <p style={{ margin: "26px 0 0" }}>
             <a href="/me/chronology">{t.me.allChronology}</a>
           </p>
+          {space.wall === "off" ? null : (
+            <p style={{ margin: "14px 0 0" }}>
+              <a href={`/${space.handle}#wall`}>{t.wall.mine}</a>
+              {wallNews ? <span style={{ color: "#ff4a1c" }}> · {t.wall.news}</span> : null}
+            </p>
+          )}
           <p style={{ margin: "14px 0 0" }}>
             <a href="/me/circle">{t.circle.title}</a>
             {waits ? <span style={{ color: "#ff4a1c" }}> · {t.circle.waiting}</span> : null}

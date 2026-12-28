@@ -8,7 +8,7 @@ function initial(name: string): string {
 }
 
 /** The face of a capsule in a list: its portrait, or the first letter of its name in a frame. */
-function Face({ person, size }: { person: Person; size: number | "fill" }) {
+export function Face({ person, size }: { person: Person; size: number | "fill" }) {
   const box =
     size === "fill"
       ? ({ width: "100%", height: "auto", aspectRatio: "1 / 1" } as const)

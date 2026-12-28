@@ -14,6 +14,7 @@ export interface ExportDocument {
   chronology: Record<string, unknown>[];
   chronologyLinks: Record<string, unknown>[];
   follows: Record<string, unknown>[];
+  wall: Record<string, unknown>[];
   communities: Record<string, unknown>[];
   questions: Record<string, unknown>[];
   answers: Record<string, unknown>[];
@@ -24,7 +25,7 @@ export interface ExportDocument {
 // Each query takes the id of the person as $1 and returns rows ready to be written as they are.
 const QUERIES = {
   account: `select email, lang, notify, created_at from users where id = $1`,
-  capsule: `select s.handle, s.name, s.tagline, s.about, s.theme, s.place, s.place_id::text, p.name as place_name,
+  capsule: `select s.handle, s.name, s.tagline, s.about, s.theme, s.wall, s.place, s.place_id::text, p.name as place_name,
       p.country as place_country, s.skills, s.spiral_public, s.created_at, s.updated_at,
       s.hidden_at, s.hidden_note,
       coalesce((select json_agg(json_build_object('level', t.level, 'title', t.title) order by t.level)
@@ -59,6 +60,15 @@ const QUERIES = {
     select 'follows you', them.handle, them.name, f.created_at
     from follows f join spaces me on me.id = f.followed_id join spaces them on them.id = f.follower_id
     where me.user_id = $1
+    order by created_at`,
+  wall: `select 'you wrote' as direction, w.handle as wall, me.handle as author, n.body,
+           n.created_at, n.hidden_at, n.hidden_note
+    from wall_notes n join spaces me on me.id = n.author_id join spaces w on w.id = n.space_id
+    where me.user_id = $1
+    union all
+    select 'on your wall', me.handle, a.handle, n.body, n.created_at, n.hidden_at, n.hidden_note
+    from wall_notes n join spaces me on me.id = n.space_id join spaces a on a.id = n.author_id
+    where me.user_id = $1 and a.id <> me.id
     order by created_at`,
   communities: `select c.handle, c.name, c.about, c.place, m.role, m.joined_at,
       c.founder_id = $1 as founded, c.created_at
@@ -110,6 +120,7 @@ export async function exportFor(userId: string, about: string): Promise<ExportDo
       chronology: await rows(QUERIES.chronology),
       chronologyLinks: await rows(QUERIES.chronologyLinks),
       follows: await rows(QUERIES.follows),
+      wall: await rows(QUERIES.wall),
       communities: await rows(QUERIES.communities),
       questions: await rows(QUERIES.questions),
       answers: await rows(QUERIES.answers),

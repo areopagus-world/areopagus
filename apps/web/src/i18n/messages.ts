@@ -133,7 +133,7 @@ const en = {
     addEvent: "Add to chronology",
     startCommunity: "Start a community",
     emails: "E-mails",
-    notify: "Tell me by e-mail when someone asks me a question or answers mine",
+    notify: "Tell me by e-mail when someone asks me a question, answers mine or writes on my wall",
     saveSettings: "Save",
     settingsSaved: "Saved.",
     signedInAs: (email: string) =>
@@ -143,11 +143,11 @@ const en = {
     passkeysTitle: "Passkeys",
     dataTitle: "Your data",
     dataHint:
-      "Everything the network holds about you in one file: your account, capsule, chronology, follows, communities, questions, answers, snapshots and reports. You can keep it or take it elsewhere.",
+      "Everything the network holds about you in one file: your account, capsule, chronology, follows, wall notes, communities, questions, answers, snapshots and reports. You can keep it or take it elsewhere.",
     dataDownload: "Download my data",
     deleteTitle: "Delete my account",
     deleteWhat:
-      "Your capsule, chronology, spiral, follows, questions with their answers, your answers, snapshots and passkeys are deleted at once and for good. Communities you founded stay with their members. Encrypted nightly copies still hold your data for up to 30 days, then they are erased.",
+      "Your capsule, chronology, spiral, follows, the notes on your wall and those you wrote on other walls, questions with their answers, your answers, snapshots and passkeys are deleted at once and for good. Communities you founded stay with their members. Encrypted nightly copies still hold your data for up to 30 days, then they are erased.",
     deleteFirst: "Download your data first.",
     deleteTypeHandle: "To confirm, type the address of your capsule:",
     deleteTypeEmail: "To confirm, type your e-mail address:",
@@ -186,6 +186,26 @@ const en = {
     empty: "Nobody yet. Open a person's page and follow them.",
     find: "Find people",
     waiting: "someone follows you",
+  },
+  wall: {
+    title: "Wall",
+    mine: "My wall",
+    news: "there is something new",
+    write: (name: string) => `Leave ${name} a note`,
+    writeOwn: "Write on your wall",
+    post: "Post",
+    onlyCircle: "Only the circle of this person writes on this wall.",
+    problemClosed: "You cannot write on this wall.",
+    problemEmpty: "Write something first.",
+    problemLimit: "That is enough notes for today. Come back tomorrow.",
+    setting: "Who writes on your wall",
+    settings: {
+      circle: "Only my circle",
+      capsules: "Anyone with a capsule",
+      off: "Nobody, the wall is off",
+    },
+    settingHint:
+      "Notes are public. Whoever wrote a note can remove it, and you can remove any note on your wall.",
   },
   community: {
     kind: "community",
@@ -443,6 +463,9 @@ const en = {
       "If you did not ask for it, ignore this message: nothing happens without the link.",
     questionSubject: "A question for you on Areopagus",
     answerSubject: "An answer to your question on Areopagus",
+    wallSubject: "A note on your wall on Areopagus",
+    wallFrom: (name: string) => `${name} wrote on your wall:`,
+    wallOnce: "You get one e-mail until you open your wall: later notes wait for you there.",
     footer: (settings: string) =>
       `You get this because you have a capsule on Areopagus. To stop these e-mails: ${settings}`,
   },
@@ -580,7 +603,8 @@ const fr: Messages = {
     addEvent: "Ajouter à la chronologie",
     startCommunity: "Créer une communauté",
     emails: "E-mails",
-    notify: "Me prévenir par e-mail quand on me pose une question ou qu’on répond à la mienne",
+    notify:
+      "Me prévenir par e-mail quand on me pose une question, qu’on répond à la mienne ou qu’on écrit sur mon mur",
     saveSettings: "Enregistrer",
     settingsSaved: "Enregistré.",
     signedInAs: (email) => `Connecté avec ${email}. Votre e-mail n’apparaît jamais sur votre page.`,
@@ -589,11 +613,11 @@ const fr: Messages = {
     passkeysTitle: "Clés d’accès",
     dataTitle: "Vos données",
     dataHint:
-      "Tout ce que le réseau garde sur vous, en un fichier : compte, capsule, chronologie, abonnements, communautés, questions, réponses, instantanés et signalements. Vous pouvez le garder ou l’emporter ailleurs.",
+      "Tout ce que le réseau garde sur vous, en un fichier : compte, capsule, chronologie, abonnements, mots du mur, communautés, questions, réponses, instantanés et signalements. Vous pouvez le garder ou l’emporter ailleurs.",
     dataDownload: "Télécharger mes données",
     deleteTitle: "Supprimer mon compte",
     deleteWhat:
-      "Votre capsule, votre chronologie, votre spirale, vos abonnements, vos questions avec leurs réponses, vos réponses, vos instantanés et vos clés d’accès sont supprimés aussitôt et définitivement. Les communautés que vous avez fondées restent à leurs membres. Les copies chiffrées de chaque nuit gardent vos données 30 jours au plus, puis elles sont effacées.",
+      "Votre capsule, votre chronologie, votre spirale, vos abonnements, les mots de votre mur et ceux que vous avez écrits sur d’autres murs, vos questions avec leurs réponses, vos réponses, vos instantanés et vos clés d’accès sont supprimés aussitôt et définitivement. Les communautés que vous avez fondées restent à leurs membres. Les copies chiffrées de chaque nuit gardent vos données 30 jours au plus, puis elles sont effacées.",
     deleteFirst: "Téléchargez d’abord vos données.",
     deleteTypeHandle: "Pour confirmer, tapez l’adresse de votre capsule :",
     deleteTypeEmail: "Pour confirmer, tapez votre adresse e-mail :",
@@ -632,6 +656,26 @@ const fr: Messages = {
     empty: "Personne pour l’instant. Ouvrez la page de quelqu’un et suivez-la.",
     find: "Chercher des personnes",
     waiting: "quelqu’un vous suit",
+  },
+  wall: {
+    title: "Mur",
+    mine: "Mon mur",
+    news: "il y a du nouveau",
+    write: (name) => `Laisser un mot à ${name}`,
+    writeOwn: "Écrire sur votre mur",
+    post: "Publier",
+    onlyCircle: "Seul le cercle de cette personne écrit sur ce mur.",
+    problemClosed: "Vous ne pouvez pas écrire sur ce mur.",
+    problemEmpty: "Écrivez d’abord quelque chose.",
+    problemLimit: "Assez de mots pour aujourd’hui. Revenez demain.",
+    setting: "Qui écrit sur votre mur",
+    settings: {
+      circle: "Seulement mon cercle",
+      capsules: "Toute personne qui a une capsule",
+      off: "Personne, le mur est fermé",
+    },
+    settingHint:
+      "Les mots sont publics. La personne qui a écrit un mot peut le retirer, et vous pouvez retirer tout mot de votre mur.",
   },
   community: {
     kind: "communauté",
@@ -900,6 +944,10 @@ const fr: Messages = {
       "Si vous ne l’avez pas demandé, ignorez ce message : rien ne se passe sans le lien.",
     questionSubject: "Une question pour vous sur Areopagus",
     answerSubject: "Une réponse à votre question sur Areopagus",
+    wallSubject: "Un mot sur votre mur sur Areopagus",
+    wallFrom: (name) => `${name} a écrit sur votre mur :`,
+    wallOnce:
+      "Vous recevez un seul e-mail tant que vous n’avez pas ouvert votre mur : les autres mots vous y attendent.",
     footer: (settings) =>
       `Vous recevez ce message parce que vous avez une capsule sur Areopagus. Pour ne plus recevoir ces e-mails : ${settings}`,
   },
@@ -1030,7 +1078,7 @@ const ru: Messages = {
     addEvent: "Добавить в хронологию",
     startCommunity: "Создать сообщество",
     emails: "Письма",
-    notify: "Сообщать на почту, когда мне задают вопрос или отвечают на мой",
+    notify: "Сообщать на почту, когда мне задают вопрос, отвечают на мой или пишут на моей стене",
     saveSettings: "Сохранить",
     settingsSaved: "Сохранено.",
     signedInAs: (email) => `Вы вошли как ${email}. Ваша почта никогда не показывается на странице.`,
@@ -1039,11 +1087,11 @@ const ru: Messages = {
     passkeysTitle: "Ключи доступа",
     dataTitle: "Ваши данные",
     dataHint:
-      "Всё, что сеть хранит о вас, одним файлом: учётная запись, капсула, хронология, подписки, сообщества, вопросы, ответы, снимки и жалобы. Его можно сохранить у себя или перенести в другое место.",
+      "Всё, что сеть хранит о вас, одним файлом: учётная запись, капсула, хронология, подписки, записи на стенах, сообщества, вопросы, ответы, снимки и жалобы. Его можно сохранить у себя или перенести в другое место.",
     dataDownload: "Скачать мои данные",
     deleteTitle: "Удалить учётную запись",
     deleteWhat:
-      "Капсула, хронология, спираль, подписки, ваши вопросы вместе с ответами на них, ваши ответы, снимки и ключи доступа удаляются сразу и насовсем. Сообщества, которые вы основали, остаются их участникам. В зашифрованных ночных копиях ваши данные хранятся ещё не больше 30 дней, потом стираются.",
+      "Капсула, хронология, спираль, подписки, записи на вашей стене и ваши записи на чужих стенах, ваши вопросы вместе с ответами на них, ваши ответы, снимки и ключи доступа удаляются сразу и насовсем. Сообщества, которые вы основали, остаются их участникам. В зашифрованных ночных копиях ваши данные хранятся ещё не больше 30 дней, потом стираются.",
     deleteFirst: "Сначала скачайте свои данные.",
     deleteTypeHandle: "Для подтверждения введите адрес своей капсулы:",
     deleteTypeEmail: "Для подтверждения введите свой адрес почты:",
@@ -1082,6 +1130,26 @@ const ru: Messages = {
     empty: "Пока никого. Откройте страницу человека и подпишитесь.",
     find: "Найти людей",
     waiting: "на вас подписались",
+  },
+  wall: {
+    title: "Стена",
+    mine: "Моя стена",
+    news: "есть новое",
+    write: (name) => `Написать на стене: ${name}`,
+    writeOwn: "Написать на своей стене",
+    post: "Написать",
+    onlyCircle: "На этой стене пишут только свои.",
+    problemClosed: "Писать на этой стене вы не можете.",
+    problemEmpty: "Сначала напишите что-нибудь.",
+    problemLimit: "На сегодня записей достаточно. Приходите завтра.",
+    setting: "Кто пишет на вашей стене",
+    settings: {
+      circle: "Только свои",
+      capsules: "Все, у кого есть капсула",
+      off: "Никто, стена выключена",
+    },
+    settingHint:
+      "Записи видны всем. Свою запись может убрать автор, а любую запись на вашей стене можете убрать вы.",
   },
   community: {
     kind: "сообщество",
@@ -1339,6 +1407,9 @@ const ru: Messages = {
       "Если вы её не запрашивали, просто удалите письмо: без ссылки ничего не произойдёт.",
     questionSubject: "Вам задали вопрос в Ареопаге",
     answerSubject: "На ваш вопрос ответили в Ареопаге",
+    wallSubject: "Запись на вашей стене в Ареопаге",
+    wallFrom: (name) => `${name} пишет на вашей стене:`,
+    wallOnce: "Письмо приходит одно, пока вы не откроете стену: остальные записи ждут там.",
     footer: (settings) =>
       `Вы получили письмо, потому что у вас есть капсула в Ареопаге. Отключить такие письма: ${settings}`,
   },

@@ -6,6 +6,7 @@ import { CIRCLE_SHOWN, tie } from "@/follows/rules";
 import { circleOf, followsBetween } from "@/follows/store";
 import { authEnabled } from "@/identity/config";
 import { currentUser } from "@/identity/session";
+import { formatDay } from "@/i18n/locales";
 import { getT } from "@/i18n/server";
 import { recentQuestions } from "@/questions/store";
 import { checkLevel } from "@/snapshots/rules";
@@ -15,12 +16,14 @@ import { findSpaceByHandle, findSpaceByUser } from "@/spaces/store";
 import { DEFAULT_THEME, themeCss } from "@/spaces/themes";
 import { levelTitle } from "@/spiral/rules";
 import { spiralOf } from "@/spiral/store";
+import { mayWrite, NOTE_MAX, WALL_SHOWN } from "@/wall/rules";
+import { markWallSeen, wallOf } from "@/wall/store";
 import { CommunityList } from "../community-list";
-import { PeopleGrid } from "../people";
+import { Face, PeopleGrid } from "../people";
 import { QuestionList } from "../question-list";
 import { SpiralView } from "../spiral";
 import { reportEvent, sectionTitle, Timeline } from "../timeline";
-import { button } from "../ui";
+import { button, field } from "../ui";
 import { CommunityPage } from "./community";
 
 export const dynamic = "force-dynamic";
@@ -66,15 +69,17 @@ export default async function SpacePage({
       <CommunityPage community={community} />
     );
   }
-  const [all, communities, circle, questions, spiral, query, { t }] = await Promise.all([
-    publicTimeline(space.handle),
-    communitiesOfSpace(space.handle),
-    circleOf(space.handle, CIRCLE_SHOWN),
-    recentQuestions({ toHandle: space.handle }),
-    spiralOf({ handle: space.handle }, "public"),
-    searchParams,
-    getT(),
-  ]);
+  const [all, communities, circle, notes, questions, spiral, query, { locale, t }] =
+    await Promise.all([
+      publicTimeline(space.handle),
+      communitiesOfSpace(space.handle),
+      circleOf(space.handle, CIRCLE_SHOWN),
+      space.wall === "off" ? [] : wallOf(space.handle, WALL_SHOWN),
+      recentQuestions({ toHandle: space.handle }),
+      spiralOf({ handle: space.handle }, "public"),
+      searchParams,
+      getT(),
+    ]);
   // A level picked in the spiral narrows the chronology; without a shown spiral there is no picking.
   const level = spiral ? checkLevel(query.level) : undefined;
   const events = level ? all.filter((event) => event.level === level) : all;
@@ -88,6 +93,15 @@ export default async function SpacePage({
       ? await followsBetween(visitor.id, space.handle).then((b) => tie(b.iFollow, b.followsMe))
       : undefined;
   const follows = bond === "following" || bond === "circle";
+  // The owner looking at their own page has seen what is on the wall.
+  if (own && visitor && notes.length > 0) await markWallSeen(visitor.id);
+  const canWrite = mayWrite({ setting: space.wall, own, hasCapsule: Boolean(mine), tie: bond });
+  const wallProblems: Record<string, string> = {
+    "note-closed": t.wall.problemClosed,
+    "note-empty": t.wall.problemEmpty,
+    "note-limit": t.wall.problemLimit,
+  };
+  const wallProblem = query.problem ? wallProblems[query.problem] : undefined;
   const act = { ...button, padding: "12px 20px", fontSize: 17 } as const;
   const actGhost = {
     ...act,
@@ -336,6 +350,99 @@ export default async function SpacePage({
             </p>
           ) : null}
           <Timeline events={events} action={(event) => reportEvent(event, t.common.report)} />
+        </section>
+      ) : null}
+      {space.wall !== "off" && (notes.length > 0 || canWrite) ? (
+        <section id="wall">
+          <h2 style={sectionTitle}>{t.wall.title}</h2>
+          {wallProblem ? <p style={{ color: "var(--accent)" }}>{wallProblem}</p> : null}
+          {canWrite ? (
+            <form method="post" action="/api/wall" style={{ margin: "0 0 30px" }}>
+              <input type="hidden" name="handle" value={space.handle} />
+              <label>
+                {own ? t.wall.writeOwn : t.wall.write(space.name)}
+                <textarea
+                  style={{
+                    ...field,
+                    minHeight: 90,
+                    color: "var(--ink)",
+                    borderColor: "var(--ink)",
+                  }}
+                  name="body"
+                  maxLength={NOTE_MAX}
+                  required
+                />
+              </label>
+              <button type="submit" style={act}>
+                {t.wall.post}
+              </button>
+            </form>
+          ) : space.wall === "circle" && !own ? (
+            <p style={{ color: "var(--muted)", fontSize: 16, margin: "0 0 26px" }}>
+              {t.wall.onlyCircle}
+            </p>
+          ) : null}
+          <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+            {notes.map((note) => (
+              <li
+                key={note.id}
+                id={`n-${note.id}`}
+                style={{
+                  display: "flex",
+                  gap: 16,
+                  padding: "18px 0",
+                  borderTop: "1px solid var(--line)",
+                }}
+              >
+                <a href={`/${note.author.handle}`} aria-hidden="true" tabIndex={-1}>
+                  <Face person={note.author} size={48} />
+                </a>
+                <div style={{ flex: "1 1 auto", minWidth: 0 }}>
+                  <p style={{ margin: 0, fontSize: 15, color: "var(--muted)" }}>
+                    <a
+                      href={`/${note.author.handle}`}
+                      style={{ color: "var(--ink)", fontWeight: 600 }}
+                    >
+                      {note.author.name}
+                    </a>{" "}
+                    · <time dateTime={note.day}>{formatDay(note.day, locale)}</time>
+                  </p>
+                  <p
+                    style={{ margin: "6px 0 0", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                  >
+                    {note.body}
+                  </p>
+                  {own || mine?.handle === note.author.handle ? (
+                    <form method="post" action="/api/wall/remove" style={{ margin: "8px 0 0" }}>
+                      <input type="hidden" name="id" value={note.id} />
+                      <input type="hidden" name="handle" value={space.handle} />
+                      <button
+                        type="submit"
+                        style={{
+                          background: "none",
+                          border: 0,
+                          padding: 0,
+                          color: "var(--muted)",
+                          font: "inherit",
+                          fontSize: 14,
+                          textDecoration: "underline",
+                          cursor: "pointer",
+                        }}
+                      >
+                        {t.common.remove}
+                      </button>
+                    </form>
+                  ) : (
+                    <p style={{ margin: "8px 0 0", fontSize: 14 }}>
+                      <a href={`/report?note=${note.id}`} style={{ color: "var(--dim)" }}>
+                        {t.common.report}
+                      </a>
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
       <section>
