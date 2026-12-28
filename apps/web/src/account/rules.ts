@@ -14,6 +14,7 @@ export const EXPORTED: Record<string, string> = {
   spiral_titles: "capsule.spiralTitles",
   space_portraits: "capsule.portrait",
   follows: "follows",
+  wall_notes: "wall",
   passkeys: "passkeys",
   events: "chronology",
   event_links: "chronologyLinks",

@@ -11,6 +11,7 @@ import { PORTRAIT_ACCEPT, PORTRAIT_SIDE, PORTRAIT_UPLOAD_MAX_MB } from "@/spaces
 import { HANDLE_FIELD_PATTERN, MAX_SKILLS, TAGLINE_MAX } from "@/spaces/rules";
 import { findSpaceByUser } from "@/spaces/store";
 import { DEFAULT_THEME, THEME_IDS, THEMES } from "@/spaces/themes";
+import { WALL_SETTINGS } from "@/wall/rules";
 import { PasskeyAdd } from "../passkey-buttons";
 import { sectionTitle, Timeline } from "../timeline";
 import { button, field, Screen } from "../ui";
@@ -341,6 +342,31 @@ export default async function Me({
               />
             </label>
             {look}
+            <fieldset style={{ border: 0, padding: 0, margin: "0 0 30px", minWidth: 0 }}>
+              <legend style={{ padding: 0, margin: "0 0 10px" }}>{t.wall.setting}</legend>
+              {WALL_SETTINGS.map((setting) => (
+                <label
+                  key={setting}
+                  style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 44 }}
+                >
+                  <input
+                    type="radio"
+                    name="wall"
+                    value={setting}
+                    defaultChecked={space.wall === setting}
+                    style={{
+                      width: 20,
+                      height: 20,
+                      margin: 0,
+                      accentColor: "#ff4a1c",
+                      flex: "none",
+                    }}
+                  />
+                  {t.wall.settings[setting]}
+                </label>
+              ))}
+              <p style={{ ...hint, margin: "10px 0 0" }}>{t.wall.settingHint}</p>
+            </fieldset>
             <details open={addressProblem} style={{ margin: "0 0 26px" }}>
               <summary style={more}>{t.me.addressChange}</summary>
               <div style={{ margin: "12px 0 0" }}>{address}</div>

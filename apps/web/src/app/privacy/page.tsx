@@ -39,6 +39,10 @@ export default function Privacy() {
             montrent. Le site ne compte pas les abonnés et n’affiche aucun nombre.
           </li>
           <li>
+            Les mots que vous écrivez sur le mur d’une capsule, et ceux que d’autres écrivent sur le
+            vôtre. Ils sont publics. Vous pouvez retirer les vôtres, et tout mot de votre mur.
+          </li>
+          <li>
             Si vous ajoutez une clé d’accès (passkey) : sa clé publique. L’empreinte ou le visage ne
             quittent jamais votre appareil.
           </li>
@@ -148,6 +152,10 @@ export default function Privacy() {
               The capsules you follow. Only you and the person you follow see it. When two people
               follow each other, both pages show it. The site does not count followers and shows no
               numbers.
+            </li>
+            <li>
+              The notes you write on the wall of a capsule, and those others write on yours. They
+              are public. You can remove your own notes, and any note on your wall.
             </li>
             <li>
               If you add a passkey: its public key. Your fingerprint or face never leave your

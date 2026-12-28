@@ -7,6 +7,7 @@ import { checkHandle, cleanText, parseSkills, TAGLINE_MAX } from "@/spaces/rules
 import { findPlace, placeLabel } from "@/places/store";
 import { saveSpace } from "@/spaces/store";
 import { checkTheme } from "@/spaces/themes";
+import { checkWall } from "@/wall/rules";
 
 /** Saves the signed-in person's space from the form on /me. */
 export async function POST(request: Request) {
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
     name,
     tagline: cleanText(form.get("tagline"), TAGLINE_MAX),
     theme: checkTheme(form.get("theme")),
+    wall: checkWall(form.get("wall")),
     about: cleanText(form.get("about"), 1000, true),
     place: picked ? placeLabel(picked) : cleanText(form.get("place"), 80),
     placeId: picked?.id ?? null,
